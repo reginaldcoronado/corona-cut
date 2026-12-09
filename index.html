@@ -559,46 +559,54 @@
        UNIVERSAL GRAPHICAL INTERPRETER & RENDERING ENGINE (v14.1.0)
        ============================================================ */
     function initDropzone() {
-   const dz = document.getElementById("gfx-dropzone");
-   const stage = document.querySelector(".canvas-stage");
+      const dz = document.getElementById("gfx-dropzone");
+      const stage = document.querySelector(".canvas-stage");
 
-   // Prevent browser from opening dropped files in a new tab anywhere on the page
-   ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
-     window.addEventListener(evt, e => {
-       e.preventDefault();
-     }, false);
-   });
+      // Prevent Chrome/Edge from opening dropped files in a new browser tab anywhere on the page
+      ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
+        window.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+        document.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      });
 
-   ["dragenter", "dragover"].forEach(evt => {
-     window.addEventListener(evt, () => dz.classList.add("dragover"));
-   });
+      window.addEventListener("dragover", e => {
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        dz.classList.add("dragover");
+      }, true);
 
-   ["dragleave", "drop"].forEach(evt => {
-     window.addEventListener(evt, e => {
-       if (evt === "drop" || !e.relatedTarget) {
-         dz.classList.remove("dragover");
-       }
-     });
-   });
+      window.addEventListener("dragleave", e => {
+        if (!e.relatedTarget) dz.classList.remove("dragover");
+      }, true);
 
-   window.addEventListener("drop", e => {
-     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-       processGraphicalFile(e.dataTransfer.files[0]);
-     }
-   });
+      window.addEventListener("drop", e => {
+        dz.classList.remove("dragover");
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          processGraphicalFile(dt.files[0]);
+        }
+      }, true);
 
-   if (stage) {
-     stage.style.cursor = "pointer";
-     stage.title = "Click or drop any graphic file here to render";
-     stage.onclick = () => document.getElementById("gfx-file-input").click();
-   }
- }
-    function handleGraphicUpload(e) {
-      if (e.target.files && e.target.files[0]) {
-        processGraphicalFile(e.target.files[0]);
+      if (stage) {
+        stage.style.cursor = "pointer";
+        stage.title = "Click or drop any graphic file here to render";
+        stage.onclick = () => document.getElementById("gfx-file-input").click();
       }
     }
 
+    function handleGraphicUpload(e) {
+      const input = e.target;
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        processGraphicalFile(file);
+        // Reset input value so selecting the exact same file again triggers onchange
+        input.value = "";
+      }
+    }
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + " B";
       if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
@@ -696,16 +704,19 @@
         return;
       }
 
-      // 6. Standard & Next-Gen Browser Rasters (PNG, JPG, WebP, AVIF, GIF, BMP, ICO)
-      const objectUrl = URL.createObjectURL(file);
-      loadImageToStage(objectUrl, {
-        name: file.name,
-        type: `Raster Image (${ext.toUpperCase()})`,
-        width: 0,
-        height: 0,
-        color: "sRGB / Alpha Channel Ready",
-        notes: sizeStr
-      });
+     // 6. Standard & Next-Gen Browser Rasters (PNG, JPG, JFIF, WebP, AVIF, GIF, BMP, ICO)
+   const reader = new FileReader();
+   reader.onload = ev => {
+     loadImageToStage(ev.target.result, {
+       name: file.name,
+       type: `Raster Image (${ext.toUpperCase()})`,
+       width: 0,
+       height: 0,
+       color: "sRGB / Alpha Channel Ready",
+       notes: sizeStr
+     });
+   };
+   reader.readAsDataURL(file);
     }
 
     function loadImageToStage(url, meta) {
