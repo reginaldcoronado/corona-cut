@@ -559,26 +559,40 @@
        UNIVERSAL GRAPHICAL INTERPRETER & RENDERING ENGINE (v14.1.0)
        ============================================================ */
     function initDropzone() {
-      const dz = document.getElementById("gfx-dropzone");
-      ["dragenter", "dragover"].forEach(evt => {
-        dz.addEventListener(evt, e => {
-          e.preventDefault();
-          dz.classList.add("dragover");
-        });
-      });
-      ["dragleave", "drop"].forEach(evt => {
-        dz.addEventListener(evt, e => {
-          e.preventDefault();
-          dz.classList.remove("dragover");
-        });
-      });
-      dz.addEventListener("drop", e => {
-        if (e.dataTransfer && e.dataTransfer.files.length) {
-          processGraphicalFile(e.dataTransfer.files[0]);
-        }
-      });
-    }
+   const dz = document.getElementById("gfx-dropzone");
+   const stage = document.querySelector(".canvas-stage");
 
+   // Prevent browser from opening dropped files in a new tab anywhere on the page
+   ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
+     window.addEventListener(evt, e => {
+       e.preventDefault();
+     }, false);
+   });
+
+   ["dragenter", "dragover"].forEach(evt => {
+     window.addEventListener(evt, () => dz.classList.add("dragover"));
+   });
+
+   ["dragleave", "drop"].forEach(evt => {
+     window.addEventListener(evt, e => {
+       if (evt === "drop" || !e.relatedTarget) {
+         dz.classList.remove("dragover");
+       }
+     });
+   });
+
+   window.addEventListener("drop", e => {
+     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+       processGraphicalFile(e.dataTransfer.files[0]);
+     }
+   });
+
+   if (stage) {
+     stage.style.cursor = "pointer";
+     stage.title = "Click or drop any graphic file here to render";
+     stage.onclick = () => document.getElementById("gfx-file-input").click();
+   }
+ }
     function handleGraphicUpload(e) {
       if (e.target.files && e.target.files[0]) {
         processGraphicalFile(e.target.files[0]);
