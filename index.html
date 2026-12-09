@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v14.1.0 — Post-Production Command, Graphics Stage & Focus Studio</title>
+  <title>CORONA CUT v14.1.2 — Post-Production Command, Graphics Stage & Focus Studio</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -111,7 +111,7 @@
     }
     .timer-display { font-size: 4.2rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 8px 0 16px; letter-spacing: 2px; }
     .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    button {
+    button, .btn-label {
       padding: 9px 16px;
       border: none;
       border-radius: 8px;
@@ -119,6 +119,8 @@
       cursor: pointer;
       font-size: 0.9rem;
       transition: 0.15s;
+      display: inline-block;
+      user-select: none;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
@@ -155,6 +157,7 @@
       cursor: pointer;
       transition: 0.2s;
       margin-bottom: 16px;
+      display: block;
     }
     .gfx-dropzone.dragover, .gfx-dropzone:hover {
       border-color: var(--blue);
@@ -184,6 +187,7 @@
       align-items: center;
       min-height: 300px;
       overflow: hidden;
+      cursor: pointer;
     }
     #gfx-canvas {
       max-width: 100%;
@@ -231,7 +235,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .asset-pill {
       display: inline-block;
       background: rgba(59, 130, 246, 0.15);
@@ -249,7 +253,7 @@
   <header class="topbar">
     <div class="brand">
       <span>CORONA CUT</span>
-      <span class="badge">v14.1.0 UNIVERSAL GFX</span>
+      <span class="badge">v14.1.2 UNIVERSAL GFX</span>
     </div>
     <nav class="nav-links">
       <a href="./index.html" class="active">Cut Command</a>
@@ -291,41 +295,41 @@
       <div class="active-scene-tag">Active Cut Target: <strong id="active-scene-label">General Timeline Polish</strong></div>
       <div class="timer-display" id="timer-display">25:00</div>
       <div class="controls">
-        <button class="btn-primary" onclick="startTimer()">Start Cut</button>
-        <button class="btn-secondary" onclick="pauseTimer()">Pause</button>
-        <button class="btn-secondary" onclick="resetTimer()">Reset</button>
-        <button class="btn-secondary" onclick="toggleMode()">Switch Focus / Break</button>
-        <button class="btn-secondary" onclick="playChime()">Test 00:00 Chime</button>
+        <button type="button" class="btn-primary" onclick="startTimer()">Start Cut</button>
+        <button type="button" class="btn-secondary" onclick="pauseTimer()">Pause</button>
+        <button type="button" class="btn-secondary" onclick="resetTimer()">Reset</button>
+        <button type="button" class="btn-secondary" onclick="toggleMode()">Switch Focus / Break</button>
+        <button type="button" class="btn-secondary" onclick="playChime()">Test 00:00 Chime</button>
       </div>
     </section>
 
-    <!-- UNIVERSAL GRAPHICAL INTERPRETER & STAGE (v14.1.0) -->
+    <!-- UNIVERSAL GRAPHICAL INTERPRETER & STAGE (v14.1.2) -->
     <section class="card-panel">
       <div class="panel-header">
         <div>
           <h2>Universal Graphical Interpreter &amp; LUT Reference Stage</h2>
           <p style="color:var(--muted);font-size:0.84rem;">
-            Drop any graphic: Raster (PNG, JPG, WebP, AVIF, BMP, ICO), Vector (SVG, XML), Motion/Scene (GIF, Lottie JSON), Pro Binary/RAW (PSD, TGA, TIFF, CR2, NEF, ARW, DNG), 3D Wireframe (OBJ, STL), or 3D LUT (.CUBE).
+            Drop or select any graphic: Raster (PNG, JPG, WebP, AVIF, BMP, ICO), Vector (SVG, XML), Motion/Scene (GIF, Lottie JSON), Pro Binary/RAW (PSD, TGA, TIFF, CR2, NEF, ARW, DNG), 3D Wireframe (OBJ, STL), or 3D LUT (.CUBE).
           </p>
         </div>
         <div class="action-group">
-          <button class="btn-secondary btn-sm" onclick="document.getElementById('gfx-file-input').click()">Load Any Graphic File</button>
-          <button class="btn-secondary btn-sm" onclick="renderTestCard()">Load SMPTE Test Card</button>
-          <input type="file" id="gfx-file-input" style="display:none" onchange="handleGraphicUpload(event)" />
+          <label for="gfx-file-input" class="btn-label btn-secondary btn-sm">Load Any Graphic File</label>
+          <button type="button" class="btn-secondary btn-sm" onclick="renderTestCard()">Load SMPTE Test Card</button>
+          <input type="file" id="gfx-file-input" accept="image/*,.svg,.xml,.psd,.tga,.tif,.tiff,.raw,.cr2,.nef,.arw,.dng,.obj,.stl,.cube,.json" style="display:none" />
         </div>
       </div>
 
-      <div id="gfx-dropzone" class="gfx-dropzone" onclick="document.getElementById('gfx-file-input').click()">
-        <strong>Drop Any Graphical, Vector, RAW, 3D Mesh, or .CUBE LUT File Here</strong>
+      <label for="gfx-file-input" id="gfx-dropzone" class="gfx-dropzone">
+        <strong>Drop Any Graphical, Vector, RAW, 3D Mesh, or .CUBE LUT File Here (or Click to Browse)</strong>
         <div style="color:var(--muted);font-size:0.82rem;margin-top:4px;">
           Zero-server client decoding • Instant binary header &amp; EXIF/JPEG preview extraction • Broadcast safe-zone &amp; LUT grading
         </div>
-      </div>
+      </label>
 
       <div class="gfx-grid">
-        <div class="canvas-stage">
+        <label for="gfx-file-input" class="canvas-stage" title="Click or drop any graphic file here to render">
           <canvas id="gfx-canvas" width="640" height="360"></canvas>
-        </div>
+        </label>
 
         <div class="inspector-box">
           <h3 style="margin-bottom:8px;font-size:0.95rem;">Technical Stream &amp; Header Inspector</h3>
@@ -351,9 +355,9 @@
               <option value="4">Scale: 4x Print / 4K</option>
             </select>
 
-            <button class="btn-secondary btn-sm" onclick="toggleSafeZones()">Toggle 16:9 Safe Zones</button>
-            <button class="btn-secondary btn-sm" onclick="exportRenderedPNG()">Export Graded PNG</button>
-            <button class="btn-green btn-sm" style="grid-column: span 2;" onclick="attachGraphicToActiveScene()">
+            <button type="button" class="btn-secondary btn-sm" onclick="toggleSafeZones()">Toggle 16:9 Safe Zones</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="exportRenderedPNG()">Export Graded PNG</button>
+            <button type="button" class="btn-green btn-sm" style="grid-column: span 2;" onclick="attachGraphicToActiveScene()">
               + Attach Graphic to Active Scene (For Forge Handoff)
             </button>
           </div>
@@ -365,9 +369,9 @@
       <div class="panel-header">
         <h2>Scene Database &amp; Corona Forge Handoff</h2>
         <div class="action-group">
-          <button class="btn-secondary btn-sm" onclick="exportJSON()">Backup JSON</button>
-          <button class="btn-secondary btn-sm" onclick="document.getElementById('json-import').click()">Restore JSON</button>
-          <button class="btn-secondary btn-sm" onclick="exportCSV()">Export CSV Log</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="exportJSON()">Backup JSON</button>
+          <label for="json-import" class="btn-label btn-secondary btn-sm">Restore JSON</label>
+          <button type="button" class="btn-secondary btn-sm" onclick="exportCSV()">Export CSV Log</button>
           <input type="file" id="json-import" accept=".json" style="display:none" onchange="importJSON(event)" />
         </div>
       </div>
@@ -403,7 +407,7 @@
     <section class="card-panel">
       <div class="panel-header">
         <h2>Completed Cut Audit Log</h2>
-        <button class="btn-secondary btn-sm" onclick="clearLogs()">Clear Logs</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="clearLogs()">Clear Logs</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
@@ -423,7 +427,7 @@
   </main>
 
   <footer>
-    CORONA CUT v14.1.0 Standalone • Universal Graphics Stage &amp; Corona Forge NLE Bridge
+    CORONA CUT v14.1.2 Standalone • Universal Graphics Stage &amp; Corona Forge NLE Bridge
   </footer>
 
   <script>
@@ -556,57 +560,47 @@
     }
 
     /* ============================================================
-       UNIVERSAL GRAPHICAL INTERPRETER & RENDERING ENGINE (v14.1.0)
+       UNIVERSAL GRAPHICAL INTERPRETER & RENDERING ENGINE (v14.1.2)
        ============================================================ */
     function initDropzone() {
       const dz = document.getElementById("gfx-dropzone");
-      const stage = document.querySelector(".canvas-stage");
+      const fileInput = document.getElementById("gfx-file-input");
 
-      // Prevent Chrome/Edge from opening dropped files in a new browser tab anywhere on the page
-      ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
-        window.addEventListener(evt, e => {
+      if (fileInput) {
+        fileInput.addEventListener("change", function () {
+          if (this.files && this.files[0]) {
+            const chosen = this.files[0];
+            processGraphicalFile(chosen);
+            this.value = "";
+          }
+        });
+      }
+
+      // Block browser default file navigation across the entire document
+      ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+        document.documentElement.addEventListener(eventName, e => {
           e.preventDefault();
-          e.stopPropagation();
-        }, true);
-        document.addEventListener(evt, e => {
-          e.preventDefault();
-          e.stopPropagation();
-        }, true);
+        }, false);
       });
 
-      window.addEventListener("dragover", e => {
+      document.documentElement.addEventListener("dragover", e => {
         if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-        dz.classList.add("dragover");
-      }, true);
+        if (dz) dz.classList.add("dragover");
+      }, false);
 
-      window.addEventListener("dragleave", e => {
-        if (!e.relatedTarget) dz.classList.remove("dragover");
-      }, true);
+      document.documentElement.addEventListener("dragleave", e => {
+        if (!e.relatedTarget && dz) dz.classList.remove("dragover");
+      }, false);
 
-      window.addEventListener("drop", e => {
-        dz.classList.remove("dragover");
+      document.documentElement.addEventListener("drop", e => {
+        if (dz) dz.classList.remove("dragover");
         const dt = e.dataTransfer;
         if (dt && dt.files && dt.files.length > 0) {
           processGraphicalFile(dt.files[0]);
         }
-      }, true);
-
-      if (stage) {
-        stage.style.cursor = "pointer";
-        stage.title = "Click or drop any graphic file here to render";
-        stage.onclick = () => document.getElementById("gfx-file-input").click();
-      }
+      }, false);
     }
 
-    function handleGraphicUpload(e) {
-      const input = e.target;
-      if (input.files && input.files[0]) {
-        const file = input.files[0];
-        processGraphicalFile(file);
-        // Reset input value so selecting the exact same file again triggers onchange
-        input.value = "";
-      }
-    }
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + " B";
       if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
@@ -704,19 +698,22 @@
         return;
       }
 
-     // 6. Standard & Next-Gen Browser Rasters (PNG, JPG, JFIF, WebP, AVIF, GIF, BMP, ICO)
-   const reader = new FileReader();
-   reader.onload = ev => {
-     loadImageToStage(ev.target.result, {
-       name: file.name,
-       type: `Raster Image (${ext.toUpperCase()})`,
-       width: 0,
-       height: 0,
-       color: "sRGB / Alpha Channel Ready",
-       notes: sizeStr
-     });
-   };
-   reader.readAsDataURL(file);
+      // 6. Standard & Next-Gen Browser Rasters (PNG, JPG, JFIF, WebP, AVIF, GIF, BMP, ICO)
+      const reader = new FileReader();
+      reader.onload = ev => {
+        loadImageToStage(ev.target.result, {
+          name: file.name,
+          type: `Raster Image (${ext.toUpperCase()})`,
+          width: 0,
+          height: 0,
+          color: "sRGB / Alpha Channel Ready",
+          notes: sizeStr
+        });
+      };
+      reader.onerror = () => {
+        renderDiagnosticCard(file.name, "File Read Error", "Could not read local file stream.");
+      };
+      reader.readAsDataURL(file);
     }
 
     function loadImageToStage(url, meta) {
@@ -738,22 +735,18 @@
       const view = new DataView(buffer);
       let width = 0, height = 0, channels = "Unknown", depth = "Binary";
 
-      // Adobe Photoshop PSD Header ('8BPS')
       if (ext === "psd" && buffer.byteLength >= 26 && view.getUint32(0) === 0x38425053) {
         channels = view.getUint16(12) + " Channels";
         height = view.getUint32(14);
         width = view.getUint32(18);
         depth = view.getUint16(22) + "-bit PSD";
-      }
-      // Truevision TGA Header
-      else if (ext === "tga" && buffer.byteLength >= 18) {
+      } else if (ext === "tga" && buffer.byteLength >= 18) {
         width = view.getUint16(12, true);
         height = view.getUint16(14, true);
         depth = view.getUint8(16) + "-bit TGA";
         channels = view.getUint8(16) === 32 ? "RGBA" : "RGB";
       }
 
-      // Scan binary buffer for embedded JPEG preview (SOI 0xFFD8 -> EOI 0xFFD9) common in CR2/NEF/ARW/DNG/TIFF/PSD
       const bytes = new Uint8Array(buffer);
       let soi = -1, eoi = -1;
       for (let i = 0; i < bytes.length - 1; i++) {
@@ -823,7 +816,6 @@
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#090c10";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#3b82f6";
       ctx.fillStyle = "#60a5fa";
 
       if (vertices.length) {
@@ -904,7 +896,7 @@
       ctx.fillRect(0, canvas.height * 0.72, canvas.width, canvas.height * 0.28);
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 28px monospace";
-      ctx.fillText("CORONA CUT v14.1.0 // UNIVERSAL GRAPHICS STAGE (1280×720 HD)", 48, canvas.height * 0.87);
+      ctx.fillText("CORONA CUT v14.1.2 // UNIVERSAL GRAPHICS STAGE (1280×720 HD)", 48, canvas.height * 0.87);
       if (state.gfx.safeZones) drawSafeZoneOverlay(ctx, canvas.width, canvas.height);
       updateMetaUI({
         name: "SMPTE_Calibration_Stage.png",
@@ -957,9 +949,7 @@
       ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
       ctx.lineWidth = Math.max(2, w / 400);
       ctx.setLineDash([10, 6]);
-      // Action Safe (90%)
       ctx.strokeRect(w * 0.05, h * 0.05, w * 0.9, h * 0.9);
-      // Title Safe (80%)
       ctx.strokeStyle = "rgba(16, 185, 129, 0.85)";
       ctx.strokeRect(w * 0.1, h * 0.1, w * 0.8, h * 0.8);
       ctx.restore();
@@ -983,35 +973,33 @@
     }
 
     function attachGraphicToActiveScene() {
-   let scene = state.scenes.find(s => s.id === state.activeSceneId);
-   if (!scene) {
-     const cleanTitle = state.gfx.meta.name.replace(/\.[^.]+$/, "") || "Graphic Asset Cut";
-     const selectedLut = document.getElementById("gfx-lut-select").value;
-     scene = {
-       id: "SCN-" + Date.now().toString().slice(-5),
-       title: cleanTitle,
-       durationSec: 30,
-       lut: (selectedLut === "none" || selectedLut === "custom-cube") ? "neutral-rec709" : selectedLut,
-       pomodoros: 0,
-       graphicAsset: null
-     };
-     state.scenes.unshift(scene);
-     selectScene(scene.id);
-   }
-   const canvas = document.getElementById("gfx-canvas");
-   let thumbDataUrl = null;
-   try { thumbDataUrl = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
-   scene.graphicAsset = {
-     fileName: state.gfx.meta.name,
-     formatType: state.gfx.meta.type,
-     dimensions: `${state.gfx.meta.width}x${state.gfx.meta.height}`,
-     lutApplied: document.getElementById("gfx-lut-select").value,
-     previewWebP: thumbDataUrl
-   };
-   saveAll();
-   renderAll();
- }
- }
+      let scene = state.scenes.find(s => s.id === state.activeSceneId);
+      if (!scene) {
+        const cleanTitle = state.gfx.meta.name.replace(/\.[^.]+$/, "") || "Graphic Asset Cut";
+        const selectedLut = document.getElementById("gfx-lut-select").value;
+        scene = {
+          id: "SCN-" + Date.now().toString().slice(-5),
+          title: cleanTitle,
+          durationSec: 30,
+          lut: (selectedLut === "none" || selectedLut === "custom-cube") ? "neutral-rec709" : selectedLut,
+          pomodoros: 0,
+          graphicAsset: null
+        };
+        state.scenes.unshift(scene);
+        selectScene(scene.id);
+      }
+      const canvas = document.getElementById("gfx-canvas");
+      let thumbDataUrl = null;
+      try { thumbDataUrl = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
+      scene.graphicAsset = {
+        fileName: state.gfx.meta.name,
+        formatType: state.gfx.meta.type,
+        dimensions: `${state.gfx.meta.width}x${state.gfx.meta.height}`,
+        lutApplied: document.getElementById("gfx-lut-select").value,
+        previewWebP: thumbDataUrl
+      };
+      saveAll();
+      renderAll();
     }
 
     /* ============================================================
@@ -1092,14 +1080,14 @@
               <td><strong>${s.pomodoros || 0}</strong> cuts</td>
               <td>
                 <div class="action-group">
-                  <button class="btn-secondary btn-sm" onclick="selectScene('${s.id}')">Load Timer</button>
-                  <button class="btn-blue btn-sm" onclick="sendToCoronaForge('${s.id}')">Send to Forge →</button>
-                  <button class="btn-secondary btn-sm" onclick="deleteScene('${s.id}')">✕</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="selectScene('${s.id}')">Load Timer</button>
+                  <button type="button" class="btn-blue btn-sm" onclick="sendToCoronaForge('${s.id}')">Send to Forge →</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="deleteScene('${s.id}')">✕</button>
                 </div>
               </td>
             </tr>
           `).join("")
-        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No scenes yet—add your first cut above.</td></tr>`;
+        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No scenes yet—add your first cut above or attach a graphic.</td></tr>`;
 
       const logBody = document.getElementById("log-table-body");
       logBody.innerHTML = state.logs.length
@@ -1122,7 +1110,7 @@
     }
 
     function exportJSON() {
-      const bundle = { version: "14.1.0", exportedAt: new Date().toISOString(), scenes: state.scenes, logs: state.logs };
+      const bundle = { version: "14.1.2", exportedAt: new Date().toISOString(), scenes: state.scenes, logs: state.logs };
       downloadFile(JSON.stringify(bundle, null, 2), "corona-cut-v14-backup.json", "application/json");
     }
 
