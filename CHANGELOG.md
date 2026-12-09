@@ -3,6 +3,11 @@
 All notable changes to **Corona Cut** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [14.2.0] - 2026-12-09
+### Added
+- **Dedicated Edit Bay & Mastering Stage (`edit-bay.html`):** Created an isolated post-production mastering page (`https://corona-cut.pages.dev/edit-bay`) featuring a full-width broadcast reference monitor, live exposure/contrast/saturation/hue grading sliders, custom `.cube` 3D LUT loading, 16:9 safe-zone and center crosshair overlays, master PNG export, and one-click **Save & Send to Corona Forge →** handoffs.
+- **Unified Studio Navigation (`index.html`, `edit-bay.html`, `studio-ad.html`, `scene-vault.html`):** Standardized the top navigation bar across all pages with direct routing to **Edit Bay**.
+
 ## [14.1.2] - 2026-12-09
 ### Fixed
 - **Window-Wide Drag-and-Drop & Native File Input (`index.html`):** Replaced nested `onclick` triggers with native `<label for="gfx-file-input">` bindings, added `document.documentElement` `dragover`/`drop` interception so files dropped anywhere on the page render directly onto `#gfx-canvas` without opening a new browser tab, switched raster decoding to `FileReader.readAsDataURL()`, and added input-value reset so re-selecting the same file always triggers rendering.
@@ -21,4 +26,4 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Standalone Repository & Portfolio Hub Decoupling:** Separated `corona-cut` into an independent standalone repository (`reginaldcoronado/corona-cut`) with isolated `coronacut_v14_*` storage and neutral `Studio Editor` session fallback.
 - **Interactive Scene Database Table:** Track target duration, LUT presets, status, and per-scene Pomodoro counts with one-click timer loading.
 - **Web Audio API Chime (`00:00`):** Zero-dependency synthesized completion chime at the end of Focus and Break timers.
-- **Corona Forge Interoperability Bridge:** One-click **Send Scene to Corona Forge →** handoff (`?forge_scene=...`) and JSON/CSV backup & restore[cite: 11, 12, 13].
+- **Corona Forge Interoperability Bridge:** One-click **Send Scene to Corona Forge →** handoff (`?forge_scene=...`) and JSON/CSV backup & restore[cite: 12, 13, 14, 15].
