@@ -3,206 +3,378 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT // Scene Vault v1.3.0 (Two-Way Edit Bay Preset Sync)</title>
+  <title>CORONA CUT v14.1.0 — Scene, Graphics & LUT Vault</title>
   <style>
     :root {
-      --bg: #0f1115; --panel: #171a21; --panel-alt: #1e232d; --border: #2a303c;
-      --text: #f3f4f6; --muted: #9ca3af; --accent: #ef4444; --emerald: #10b981; --blue: #3b82f6; --purple: #8b5cf6;
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-alt: #1a2130;
+      --border: #263044;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --blue: #3b82f6;
+      --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    .studio-nav {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; display: flex; align-items: center; gap: 8px; }
-    .brand span { color: var(--blue); }
-    .badge-ver {
-      font-size: 0.7rem; background: rgba(139, 92, 246, 0.16); color: #ddd6fe;
-      border: 1px solid rgba(139, 92, 246, 0.45); padding: 2px 8px; border-radius: 999px;
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .badge {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: 0.2s;
     }
-    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); border: 1px solid var(--border); }
-    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
-    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card h2 { font-size: 1.05rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 10px;
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); }
+    .nav-links a.forge-link {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 20px; }
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     button {
-      background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 9px 14px;
-      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.15s;
     }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
-    .btn-danger { background: #2a303c; color: var(--text); }
-    .scene-item {
-      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #2563eb; }
+    .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #263044; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
     }
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 0.73rem; color: var(--muted); }
-    .pill { background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; }
+    .asset-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .asset-thumb {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #090c10;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+    .asset-body { padding: 14px; }
+    .asset-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; word-break: break-all; }
+    .asset-meta { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
+    .asset-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .lut-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .swatch-bar {
+      height: 14px;
+      border-radius: 6px;
+      margin: 10px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; }
   </style>
 </head>
 <body>
-
-  <nav class="studio-nav">
+  <header class="topbar">
     <div class="brand">
-      CORONA CUT // <span>SCENE VAULT</span>
-      <span class="badge-ver">v1.3.0 · TWO-WAY SYNC</span>
+      <span>CORONA CUT</span>
+      <span class="badge">v14.1.0 SCENE &amp; GFX VAULT</span>
     </div>
-    <div class="nav-links">
-      <a href="./index.html">Forge Pipeline</a>
-      <a href="./edit-bay.html">Edit Bay</a>
+    <nav class="nav-links">
+      <a href="./index.html">Cut Command</a>
       <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
       <a href="./scene-vault.html" class="active">Scene Vault</a>
-    </div>
-  </nav>
+      <a href="https://corona-forge.pages.dev" target="_blank" rel="noopener" class="forge-link">Open Corona Forge NLE ↗</a>
+    </nav>
+  </header>
 
   <main class="container">
-    <div class="grid">
-      <!-- Left: Stored Scene Presets (Synced with Edit Bay) -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-          <h2 style="margin:0; padding:0; border:none;">Stored Scene, Transform &amp; FX Presets</h2>
-          <button type="button" class="btn-danger" style="padding:5px 10px; font-size:0.76rem;" onclick="loadFromStorage()">↻ Refresh</button>
+    <!-- SECTION 1: SAVED GRAPHICS & SCENE ATTACHMENTS -->
+    <section class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Stored Graphical Assets &amp; Scene Previews</h2>
+          <p style="color:var(--muted);font-size:0.84rem;">
+            Automatically syncs graphics attached in Cut Command (<code>coronacut_v14_scenes</code>) plus imported JSON/EDL cut manifests.
+          </p>
         </div>
-        <div id="scene-list"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('vault-import').click()">Import Cut / Receipt JSON</button>
+          <button class="btn-secondary btn-sm" onclick="exportVaultBundle()">Export Full Vault JSON</button>
+          <input type="file" id="vault-import" accept=".json,.edl" style="display:none" onchange="importVaultFile(event)" />
+        </div>
       </div>
 
-      <!-- Right: Save New Scene Preset -->
-      <div class="card">
-        <h2>Save New Scene &amp; Coordinate Preset</h2>
-        <div class="row-2">
-          <div>
-            <label for="scn-code">Scene Code / ID</label>
-            <input type="text" id="scn-code" placeholder="SCN-005" />
-          </div>
-          <div>
-            <label for="scn-lut">Color LUT Preset</label>
-            <select id="scn-lut">
-              <option value="Teal & Orange Cinematic">Teal &amp; Orange Cinematic</option>
-              <option value="Rec.709 Clean">Rec.709 Clean</option>
-              <option value="Moody Noir">Moody Noir</option>
-              <option value="Vintage 16mm Film">Vintage 16mm Film</option>
-            </select>
-          </div>
+      <div id="gfx-vault-grid" class="vault-grid"></div>
+    </section>
+
+    <!-- SECTION 2: CALIBRATED LUT PRESET REPOSITORY -->
+    <section class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Studio Color LUT Preset Library</h2>
+          <p style="color:var(--muted);font-size:0.84rem;">
+            Shared across Corona Cut v14.1.0 and Corona Forge NLE (<code>coronaforge_scene_vault_v1</code>).
+          </p>
         </div>
-
-        <label for="scn-title">Scene Preset Title</label>
-        <input type="text" id="scn-title" placeholder="e.g., Bottom-Left Broadcast Lower-Third" />
-
-        <label for="scn-lower">Lower-Third Graphic Overlay Text</label>
-        <input type="text" id="scn-lower" />
-
-        <div class="row-2">
-          <div>
-            <label for="scn-x">Canvas X (px)</label>
-            <input type="number" id="scn-x" value="64" />
-          </div>
-          <div>
-            <label for="scn-y">Canvas Y (px)</label>
-            <input type="number" id="scn-y" value="580" />
-          </div>
-        </div>
-
-        <button type="button" onclick="saveScene()">Save Preset to Vault</button>
       </div>
-    </div>
+
+      <div class="lut-grid">
+        <div class="lut-card">
+          <strong>Neutral Rec.709</strong>
+          <div class="swatch-bar" style="background:linear-gradient(90deg,#1e293b,#64748b,#f8fafc);"></div>
+          <div style="color:var(--muted);font-size:0.8rem;margin-bottom:10px;">Broadcast standard contrast &amp; balanced gamma curve.</div>
+          <button class="btn-secondary btn-sm" onclick="copyLUTId('neutral-rec709')">Copy Preset ID</button>
+        </div>
+        <div class="lut-card">
+          <strong>Cinematic Teal / Orange</strong>
+          <div class="swatch-bar" style="background:linear-gradient(90deg,#0f766e,#14b8a6,#f97316);"></div>
+          <div style="color:var(--muted);font-size:0.8rem;margin-bottom:10px;">Rich shadow separation with warm skin-tone highlights.</div>
+          <button class="btn-secondary btn-sm" onclick="copyLUTId('cinematic-teal-orange')">Copy Preset ID</button>
+        </div>
+        <div class="lut-card">
+          <strong>Crisp Tech Review</strong>
+          <div class="swatch-bar" style="background:linear-gradient(90deg,#1d4ed8,#38bdf8,#e2e8f0);"></div>
+          <div style="color:var(--muted);font-size:0.8rem;margin-bottom:10px;">Clean high-clarity luminance for UI &amp; hardware closeups.</div>
+          <button class="btn-secondary btn-sm" onclick="copyLUTId('crisp-tech-review')">Copy Preset ID</button>
+        </div>
+        <div class="lut-card">
+          <strong>Vintage Film LUT</strong>
+          <div class="swatch-bar" style="background:linear-gradient(90deg,#451a03,#b45309,#fde68a);"></div>
+          <div style="color:var(--muted);font-size:0.8rem;margin-bottom:10px;">Softened highlight roll-off with warm analog grain tone.</div>
+          <button class="btn-secondary btn-sm" onclick="copyLUTId('vintage-film-grain')">Copy Preset ID</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SCENE & RENDER RECEIPT LOG -->
+    <section class="card-panel">
+      <div class="panel-header">
+        <h2>Scene &amp; Render Receipt Manifest</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Scene ID</th>
+              <th>Title</th>
+              <th>Duration</th>
+              <th>LUT</th>
+              <th>Attached Graphic</th>
+              <th>Bridge</th>
+            </tr>
+          </thead>
+          <tbody id="vault-scene-body"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
+  <footer>
+    CORONA CUT v14.1.0 Scene &amp; Graphics Vault • Two-Way Sync with Corona Forge NLE
+  </footer>
+
   <script>
-    const STORAGE_VAULT = "coronaforge_scene_vault_v1";
-    const session = JSON.parse(localStorage.getItem("coronacut_active_session") || "null") || {
-      name: "Studio Editor",
-      studio: "CORONA CUT STUDIO"
+    const KEYS = {
+      scenes: "coronacut_v14_scenes",
+      sharedVault: "coronaforge_scene_vault_v1",
+      session: "coronacut_active_session"
     };
+    const FORGE_URL = "https://corona-forge.pages.dev";
 
-    const DEFAULT_LOWER = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
-    document.getElementById("scn-lower").value = DEFAULT_LOWER;
-
-    const SEED_SCENES = [
-      { code: "SCN-001", title: "Cyber Grid Opening Hook", lut: "Teal & Orange Cinematic", lower: DEFAULT_LOWER, x: 64, y: 580, scale: 100 },
-      { code: "SCN-002", title: "Top-Right PiP Camera B", lut: "Rec.709 Clean", lower: DEFAULT_LOWER, x: 860, y: 70, scale: 32 }
-    ];
-
-    let scenes = [];
-
-    function loadFromStorage() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "null");
-        scenes = Array.isArray(saved) && saved.length ? saved : [...SEED_SCENES];
-        if (!saved) localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
-      } catch (e) {
-        scenes = [...SEED_SCENES];
-      }
-      renderScenes();
+    function getScenes() {
+      try { return JSON.parse(localStorage.getItem(KEYS.scenes) || "[]"); } catch (e) { return []; }
     }
 
-    function saveScene() {
-      const code = document.getElementById("scn-code").value.trim() || `SCN-${String(scenes.length + 1).padStart(3, "0")}`;
-      const title = document.getElementById("scn-title").value.trim() || "Custom Sequence Preset";
-      const lut = document.getElementById("scn-lut").value;
-      const lower = document.getElementById("scn-lower").value.trim() || DEFAULT_LOWER;
-      const x = parseInt(document.getElementById("scn-x").value, 10) || 64;
-      const y = parseInt(document.getElementById("scn-y").value, 10) || 580;
-
-      scenes.unshift({ code, title, lut, lower, x, y, scale: 100 });
-      localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
-      document.getElementById("scn-code").value = "";
-      document.getElementById("scn-title").value = "";
-      renderScenes();
+    function saveScenes(list) {
+      localStorage.setItem(KEYS.scenes, JSON.stringify(list));
+      localStorage.setItem(KEYS.sharedVault, JSON.stringify({ updatedAt: new Date().toISOString(), scenes: list }));
     }
 
-    function sendPresetToEditBay(idx) {
-      const s = scenes[idx];
-      if (!s) return;
-      const payload = {
-        source: "scene-vault-v1.3.0",
-        title: `${s.code}: ${s.title}`,
-        lut: s.lut,
-        blueprint: `SCENE VAULT PRESET: ${s.code} — ${s.title}\nLUT: ${s.lut}\nLOWER-THIRD: ${s.lower}\nCOORDINATES: X=${s.x ?? 64}, Y=${s.y ?? 580}, SCALE=${s.scale ?? 100}%`,
-        timestamp: new Date().toISOString()
-      };
-      localStorage.setItem("coronaforge_handoff_blueprint", JSON.stringify(payload));
-      window.location.href = "./edit-bay.html?from=scene-vault";
-    }
+    function renderVault() {
+      const scenes = getScenes();
+      const gfxScenes = scenes.filter(s => s.graphicAsset);
+      const grid = document.getElementById("gfx-vault-grid");
 
-    function deleteScene(idx) {
-      scenes.splice(idx, 1);
-      localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
-      renderScenes();
-    }
-
-    function renderScenes() {
-      document.getElementById("scene-list").innerHTML = scenes.map((s, i) => `
-        <div class="scene-item">
-          <div style="flex:1; min-width:220px;">
-            <strong>${s.code} — ${s.title}</strong>
-            <div class="meta-pills">
-              <span class="pill">LUT: ${s.lut}</span>
-              ${s.x !== undefined ? `<span class="pill">Pos: (${s.x}, ${s.y})</span>` : ""}
-              ${s.scale !== undefined ? `<span class="pill">Scale: ${s.scale}%</span>` : ""}
-              ${s.vlcFx ? `<span class="pill">FX: B${s.vlcFx.brightness}% C${s.vlcFx.contrast}%</span>` : ""}
+      grid.innerHTML = gfxScenes.length
+        ? gfxScenes.map(s => `
+            <div class="asset-card">
+              ${s.graphicAsset.previewWebP
+                ? `<img class="asset-thumb" src="${s.graphicAsset.previewWebP}" alt="${s.graphicAsset.fileName}" />`
+                : `<div class="asset-thumb">${s.graphicAsset.formatType}</div>`}
+              <div class="asset-body">
+                <div class="asset-title">${s.graphicAsset.fileName}</div>
+                <div class="asset-meta">
+                  Scene: <strong>${s.title}</strong><br>
+                  ${s.graphicAsset.formatType} • ${s.graphicAsset.dimensions}<br>
+                  LUT: <code>${s.graphicAsset.lutApplied}</code>
+                </div>
+                <div class="asset-actions">
+                  ${s.graphicAsset.previewWebP ? `<a class="btn-secondary btn-sm" style="text-decoration:none;" href="${s.graphicAsset.previewWebP}" download="${s.id}-preview.webp">Download WebP</a>` : ""}
+                  <button class="btn-blue btn-sm" onclick="sendSceneToForge('${s.id}')">Open in Forge →</button>
+                </div>
+              </div>
             </div>
-            <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Text: <code>${s.lower}</code></div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-emerald" style="padding:6px 10px; font-size:0.76rem;" onclick="sendPresetToEditBay(${i})">Send to Edit Bay →</button>
-            <button type="button" class="btn-danger" style="padding:6px 9px; font-size:0.76rem;" onclick="deleteScene(${i})">✕</button>
-          </div>
-        </div>
-      `).join("");
+          `).join("")
+        : `<div style="color:var(--muted);grid-column:1/-1;padding:12px;">No graphical assets attached yet. Load any graphic in <strong>Cut Command</strong> and click <em>+ Attach Graphic to Active Scene</em>.</div>`;
+
+      const tbody = document.getElementById("vault-scene-body");
+      tbody.innerHTML = scenes.length
+        ? scenes.map(s => `
+            <tr>
+              <td><code>${s.id}</code></td>
+              <td><strong>${s.title}</strong></td>
+              <td>${s.durationSec}s</td>
+              <td><code>${s.lut}</code></td>
+              <td>${s.graphicAsset ? `${s.graphicAsset.fileName} (${s.graphicAsset.dimensions})` : "—"}</td>
+              <td><button class="btn-blue btn-sm" onclick="sendSceneToForge('${s.id}')">Send to Forge →</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);text-align:center;">No scenes stored in vault yet.</td></tr>`;
     }
 
-    loadFromStorage();
+    function sendSceneToForge(id) {
+      const scene = getScenes().find(s => s.id === id);
+      if (!scene) return;
+      const compact = { ...scene };
+      if (compact.graphicAsset && compact.graphicAsset.previewWebP) {
+        compact.graphicAsset = { ...compact.graphicAsset, previewWebP: "[Stored in Vault]" };
+      }
+      const payload = {
+        schema: "corona-ecosystem-handoff-v14",
+        direction: "corona-cut-vault -> corona-forge",
+        scenePayload: compact,
+        returnCallbackUrl: window.location.origin
+      };
+      window.open(`${FORGE_URL}/?forge_scene=${encodeURIComponent(JSON.stringify(payload))}`, "_blank", "noopener");
+    }
+
+    function copyLUTId(id) {
+      navigator.clipboard.writeText(id);
+      alert(`Copied LUT preset ID: ${id}`);
+    }
+
+    function exportVaultBundle() {
+      const bundle = { version: "14.1.0", exportedAt: new Date().toISOString(), scenes: getScenes() };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "corona-cut-v14-1-vault.json";
+      a.click();
+    }
+
+    function importVaultFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = ev.target.result;
+        const current = getScenes();
+        if (file.name.toLowerCase().endsWith(".edl")) {
+          const lines = text.split(/\r?\n/).filter(l => /^\d{3}\s+/.test(l.trim()));
+          lines.forEach((line, idx) => {
+            current.unshift({
+              id: "EDL-" + Date.now().toString().slice(-4) + idx,
+              title: line.trim().slice(0, 48),
+              durationSec: 15,
+              lut: "neutral-rec709",
+              pomodoros: 0,
+              graphicAsset: null
+            });
+          });
+          saveScenes(current);
+          renderVault();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(text);
+          const incoming = Array.isArray(parsed.scenes) ? parsed.scenes : (parsed.scenePayload ? [parsed.scenePayload] : []);
+          if (incoming.length) {
+            saveScenes([...incoming, ...current]);
+            renderVault();
+          }
+        } catch (err) {
+          alert("Could not parse imported JSON/EDL manifest.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderVault();
   </script>
 </body>
 </html>
