@@ -958,23 +958,35 @@
     }
 
     function attachGraphicToActiveScene() {
-      const scene = state.scenes.find(s => s.id === state.activeSceneId);
-      if (!scene) {
-        alert("Select or add an active scene in the Scene Database below first.");
-        return;
-      }
-      const canvas = document.getElementById("gfx-canvas");
-      let thumbDataUrl = null;
-      try { thumbDataUrl = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
-      scene.graphicAsset = {
-        fileName: state.gfx.meta.name,
-        formatType: state.gfx.meta.type,
-        dimensions: `${state.gfx.meta.width}x${state.gfx.meta.height}`,
-        lutApplied: document.getElementById("gfx-lut-select").value,
-        previewWebP: thumbDataUrl
-      };
-      saveAll();
-      renderAll();
+   let scene = state.scenes.find(s => s.id === state.activeSceneId);
+   if (!scene) {
+     const cleanTitle = state.gfx.meta.name.replace(/\.[^.]+$/, "") || "Graphic Asset Cut";
+     const selectedLut = document.getElementById("gfx-lut-select").value;
+     scene = {
+       id: "SCN-" + Date.now().toString().slice(-5),
+       title: cleanTitle,
+       durationSec: 30,
+       lut: (selectedLut === "none" || selectedLut === "custom-cube") ? "neutral-rec709" : selectedLut,
+       pomodoros: 0,
+       graphicAsset: null
+     };
+     state.scenes.unshift(scene);
+     selectScene(scene.id);
+   }
+   const canvas = document.getElementById("gfx-canvas");
+   let thumbDataUrl = null;
+   try { thumbDataUrl = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
+   scene.graphicAsset = {
+     fileName: state.gfx.meta.name,
+     formatType: state.gfx.meta.type,
+     dimensions: `${state.gfx.meta.width}x${state.gfx.meta.height}`,
+     lutApplied: document.getElementById("gfx-lut-select").value,
+     previewWebP: thumbDataUrl
+   };
+   saveAll();
+   renderAll();
+ }
+ }
     }
 
     /* ============================================================
