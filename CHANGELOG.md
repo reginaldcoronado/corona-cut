@@ -3,6 +3,10 @@
 All notable changes to **Corona Cut** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [14.1.2] - 2026-12-09
+### Fixed
+- **Window-Wide Drag-and-Drop & Native File Input (`index.html`):** Replaced nested `onclick` triggers with native `<label for="gfx-file-input">` bindings, added `document.documentElement` `dragover`/`drop` interception so files dropped anywhere on the page render directly onto `#gfx-canvas` without opening a new browser tab, switched raster decoding to `FileReader.readAsDataURL()`, and added input-value reset so re-selecting the same file always triggers rendering.
+
 ## [14.1.1] - 2026-12-09
 ### Changed
 - **Auto-Scene Creation on Graphic Attach (`index.html`):** Updated `attachGraphicToActiveScene()` so clicking **+ Attach Graphic to Active Scene (For Forge Handoff)** automatically provisions a new `SCN-*` scene (derived from the uploaded file's name, `30s` default target duration, and active stage LUT) whenever the Scene Database has no active scene selected, eliminating the blocking empty-database alert.
