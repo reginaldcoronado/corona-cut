@@ -1,4 +1,20 @@
+# Changelog — Corona Cut
+
+All notable changes to **Corona Cut** are documented in this file.
+This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [14.1.1] - 2026-12-09
+### Changed
+- **Auto-Scene Creation on Graphic Attach (`index.html`):** Updated `attachGraphicToActiveScene()` so clicking **+ Attach Graphic to Active Scene (For Forge Handoff)** automatically provisions a new `SCN-*` scene (derived from the uploaded file's name, `30s` default target duration, and active stage LUT) whenever the Scene Database has no active scene selected, eliminating the blocking empty-database alert.
+
 ## [14.1.0] - 2026-12-09
 ### Added
 - **Universal Graphical Interpreter & LUT Reference Stage:** Added drag-and-drop decoding, metadata/header inspection, and HTML5 Canvas rendering for standard/next-gen rasters (`.png`, `.jpg`, `.webp`, `.avif`, `.bmp`, `.ico`), scalable vectors (`.svg`, `.xml` at `1x`/`2x`/`4x`), animated/scene JSON (`.gif`, Lottie `.json`), pro studio binary & camera RAW containers (`.psd`, `.tga`, `.tif`, `.cr2`, `.nef`, `.arw`, `.dng` with embedded JPEG preview extraction), 3D mesh wireframes (`.obj`, `.stl`), and `.cube` 3D LUT color grading.
 - **Broadcast Safe-Zone Overlay & Graded PNG Export:** Added 90% Action Safe / 80% Title Safe HUD toggles, one-click graded `.png` export, and direct Scene attachment for Corona Forge handoff.
+
+## [14.0.0] - 2026-12-09
+### Added
+- **Standalone Repository & Portfolio Hub Decoupling:** Separated `corona-cut` into an independent standalone repository (`reginaldcoronado/corona-cut`) with isolated `coronacut_v14_*` storage and neutral `Studio Editor` session fallback.
+- **Interactive Scene Database Table:** Track target duration, LUT presets, status, and per-scene Pomodoro counts with one-click timer loading.
+- **Web Audio API Chime (`00:00`):** Zero-dependency synthesized completion chime at the end of Focus and Break timers.
+- **Corona Forge Interoperability Bridge:** One-click **Send Scene to Corona Forge →** handoff (`?forge_scene=...`) and JSON/CSV backup & restore[cite: 11, 12, 13].
