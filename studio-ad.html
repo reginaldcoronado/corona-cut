@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORONA CUT // Standalone Studio AD &amp; RBAC</title>
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #171a21; --panel-alt: #1e232d; --border: #2a303c;
+      --text: #f3f4f6; --muted: #9ca3af; --accent: #ef4444; --emerald: #10b981; --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .studio-nav {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; }
+    .brand span { color: var(--emerald); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); border: 1px solid var(--border); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .user-row {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    button, input, select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.84rem;
+    }
+    button { cursor: pointer; font-weight: 600; background: var(--panel-alt); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .perm-row {
+      display: flex; justify-content: space-between; padding: 9px 12px; background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem;
+    }
+    .allow { color: #6ee7b7; font-weight: 700; }
+    .deny { color: #fca5a5; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <nav class="studio-nav">
+    <div class="brand">STUDIO <span>AD &amp; RBAC</span> // DC=coronacut,DC=studio</div>
+    <div class="nav-links">
+      <a href="./index.html">Forge Pipeline</a>
+      <a href="./edit-bay.html">Edit Bay</a>
+      <a href="./studio-ad.html" class="active">Studio AD &amp; RBAC</a>
+      <a href="./scene-vault.html">Scene Vault</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="grid">
+      <div class="card">
+        <h2>Studio Directory Principals (White-Label Seed)</h2>
+        <div id="user-list"></div>
+
+        <h2 style="margin-top:20px;">+ Provision New Studio User</h2>
+        <div class="form-grid">
+          <input type="text" id="new-name" placeholder="Full Name (e.g., Taylor Morgan)" />
+          <input type="text" id="new-user" placeholder="sAMAccountName (e.g., tmorgan)" />
+          <input type="text" id="new-studio" placeholder="Studio Name (e.g., CORONA CUT STUDIO)" />
+          <select id="new-role">
+            <option value="GG-Studio-Admins">GG-Studio-Admins</option>
+            <option value="GG-Senior-Editors">GG-Senior-Editors</option>
+            <option value="GG-Colorists-VFX">GG-Colorists-VFX</option>
+            <option value="GG-Client-Reviewers">GG-Client-Reviewers</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" style="margin-top:12px;" onclick="provisionUser()">Add Principal &amp; Activate Session</button>
+      </div>
+
+      <div class="card">
+        <h2>Live Session &amp; Effective RBAC Matrix</h2>
+        <div style="background:var(--panel-alt); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+          <div style="font-size:1.1rem; font-weight:800;" id="active-name">Studio Editor</div>
+          <div style="font-size:0.82rem; color:var(--muted);" id="active-dn">CN=Studio Editor,OU=Post-Production Editors,DC=coronacut,DC=studio</div>
+          <div style="font-size:0.82rem; color:#38bdf8; margin-top:4px;" id="active-role">memberOf: GG-Senior-Editors</div>
+        </div>
+        <div id="rbac-matrix"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_USERS = [
+      { name: "Studio Lead", username: "lead", studio: "CORONA CUT STUDIO", ou: "OU=Leadership & Admin", role: "GG-Studio-Admins", status: "Enabled" },
+      { name: "Devon Brooks", username: "dbrooks", studio: "CORONA CUT STUDIO", ou: "OU=Post-Production Editors", role: "GG-Senior-Editors", status: "Enabled" },
+      { name: "Elena Vance", username: "evance", studio: "CORONA CUT STUDIO", ou: "OU=Color & VFX Artists", role: "GG-Colorists-VFX", status: "Enabled" },
+      { name: "Jordan Reyes", username: "jreyes", studio: "CORONA CUT STUDIO", ou: "OU=Client Review & Guests", role: "GG-Client-Reviewers", status: "Enabled" }
+    ];
+
+    let users = JSON.parse(localStorage.getItem("coronaforge_ad_users") || "null") || [...DEFAULT_USERS];
+
+    function activateSession(u) {
+      localStorage.setItem("coronacut_active_session", JSON.stringify(u));
+      renderActive(u);
+    }
+
+    function provisionUser() {
+      const name = document.getElementById("new-name").value.trim();
+      const username = document.getElementById("new-user").value.trim();
+      const studio = document.getElementById("new-studio").value.trim() || "CORONA CUT STUDIO";
+      const role = document.getElementById("new-role").value;
+      if (!name || !username) return;
+
+      const newObj = { name, username, studio, ou: "OU=Post-Production Editors", role, status: "Enabled" };
+      users.unshift(newObj);
+      localStorage.setItem("coronaforge_ad_users", JSON.stringify(users));
+      activateSession(newObj);
+      renderUsers();
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-user").value = "";
+    }
+
+    function renderUsers() {
+      document.getElementById("user-list").innerHTML = users.map((u, i) => `
+        <div class="user-row">
+          <div>
+            <strong>${u.name}</strong> <span style="color:var(--muted); font-size:0.82rem;">(${u.username})</span>
+            <div style="font-size:0.78rem; color:var(--muted);">${u.ou} · ${u.role}</div>
+          </div>
+          <button type="button" class="btn-primary" onclick='activateSession(users[${i}])'>Activate Session</button>
+        </div>
+      `).join("");
+    }
+
+    function renderActive(u) {
+      document.getElementById("active-name").textContent = `${u.name} (${u.username})`;
+      document.getElementById("active-dn").textContent = `CN=${u.name},${u.ou},DC=coronacut,DC=studio`;
+      document.getElementById("active-role").textContent = `memberOf: ${u.role} · Studio: ${u.studio || "CORONA CUT STUDIO"}`;
+
+      const isAdmin = u.role === "GG-Studio-Admins";
+      const isEditor = isAdmin || u.role === "GG-Senior-Editors";
+      const isColorist = isEditor || u.role === "GG-Colorists-VFX";
+
+      const perms = [
+        ["Timeline Cut & Clip Stitching", isEditor],
+        ["Color Grading LUTs & Lower-Third GFX", isColorist],
+        ["Master .EDL & Blueprint Export", isEditor],
+        ["Scene Vault Write / Delete", isEditor],
+        ["Studio AD User Provisioning", isAdmin]
+      ];
+
+      document.getElementById("rbac-matrix").innerHTML = perms.map(([label, ok]) => `
+        <div class="perm-row">
+          <span>${label}</span>
+          <span class="${ok ? "allow" : "deny"}">${ok ? "ALLOWED" : "RESTRICTED"}</span>
+        </div>
+      `).join("");
+    }
+
+    const current = JSON.parse(localStorage.getItem("coronacut_active_session") || "null") || users[0];
+    renderUsers();
+    renderActive(current);
+  </script>
+</body>
+</html>

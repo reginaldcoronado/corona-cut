@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORONA CUT v14.0.0 — Post-Production Command & Focus Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --panel-alt: #1a2130;
+      --border: #263044;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .badge {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); }
+    .nav-links a.forge-link {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+    .session-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .rbac-pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+    .stat-value { font-size: 1.85rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+    .workspace {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .active-scene-tag {
+      display: inline-block;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .timer-display { font-size: 4.2rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 8px 0 16px; letter-spacing: 2px; }
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #2563eb; }
+    .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #263044; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .scene-form {
+      display: grid;
+      grid-template-columns: 2fr 110px 160px auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) { .scene-form { grid-template-columns: 1fr; } }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>CORONA CUT</span>
+      <span class="badge">v14.0.0 STANDALONE</span>
+    </div>
+    <nav class="nav-links">
+      <a href="./index.html" class="active">Cut Command</a>
+      <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
+      <a href="./scene-vault.html">Scene Vault</a>
+      <a href="https://corona-forge.pages.dev" target="_blank" rel="noopener" class="forge-link">Open Corona Forge NLE ↗</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="session-bar">
+      <div>
+        Active Principal: <strong id="session-principal">Studio Editor</strong>
+        <span style="color:var(--muted);" id="session-ou"> • OU=Post-Production Editors</span>
+      </div>
+      <div class="rbac-pill" id="session-rbac">Standalone Mode • Full Edit &amp; Export</div>
+    </section>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-sessions">0</div>
+        <div class="stat-label">Completed Cuts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-minutes">0</div>
+        <div class="stat-label">Total Focus Minutes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-scenes">0</div>
+        <div class="stat-label">Tracked Scenes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-mode">FOCUS (25m)</div>
+        <div class="stat-label">Timeline Mode</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="active-scene-tag">Active Cut Target: <strong id="active-scene-label">General Timeline Polish</strong></div>
+      <div class="timer-display" id="timer-display">25:00</div>
+      <div class="controls">
+        <button class="btn-primary" onclick="startTimer()">Start Cut</button>
+        <button class="btn-secondary" onclick="pauseTimer()">Pause</button>
+        <button class="btn-secondary" onclick="resetTimer()">Reset</button>
+        <button class="btn-secondary" onclick="toggleMode()">Switch Focus / Break</button>
+        <button class="btn-secondary" onclick="playChime()">Test 00:00 Chime</button>
+      </div>
+    </section>
+
+    <section class="card-panel">
+      <div class="panel-header">
+        <h2>Scene Database &amp; Corona Forge Handoff</h2>
+        <div class="action-group">
+          <button class="btn-secondary btn-sm" onclick="exportJSON()">Backup JSON</button>
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('json-import').click()">Restore JSON</button>
+          <button class="btn-secondary btn-sm" onclick="exportCSV()">Export CSV Log</button>
+          <input type="file" id="json-import" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </div>
+      </div>
+
+      <form class="scene-form" onsubmit="addScene(event)">
+        <input type="text" id="new-scene-title" placeholder="Scene title (e.g., SCN-01 Intro Hook & Color Pass)" required />
+        <input type="number" id="new-scene-sec" value="30" min="5" max="3600" title="Target Duration (sec)" />
+        <select id="new-scene-lut">
+          <option value="neutral-rec709">Neutral Rec.709</option>
+          <option value="cinematic-teal-orange">Cinematic Teal/Orange</option>
+          <option value="crisp-tech-review">Crisp Tech Review</option>
+          <option value="vintage-film-grain">Vintage Film LUT</option>
+        </select>
+        <button type="submit" class="btn-primary">+ Add Scene</button>
+      </form>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Scene / Cut</th>
+              <th>Target</th>
+              <th>LUT Preset</th>
+              <th>Pomodoros</th>
+              <th>Actions (Focus &amp; Forge Bridge)</th>
+            </tr>
+          </thead>
+          <tbody id="scene-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-panel">
+      <div class="panel-header">
+        <h2>Completed Cut Audit Log</h2>
+        <button class="btn-secondary btn-sm" onclick="clearLogs()">Clear Logs</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Principal</th>
+              <th>Scene</th>
+              <th>Mode</th>
+              <th>Minutes</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    CORONA CUT v14.0.0 Standalone • Engineered to pair with Corona Forge NLE
+  </footer>
+
+  <script>
+    const KEYS = {
+      session: "coronacut_active_session",
+      scenes: "coronacut_v14_scenes",
+      logs: "coronacut_v14_logs",
+      forgeOutbox: "coronaforge_handoff_blueprint"
+    };
+
+    const FORGE_URL = "https://corona-forge.pages.dev";
+
+    let state = {
+      mode: "focus",
+      secondsLeft: 25 * 60,
+      interval: null,
+      activeSceneId: null,
+      scenes: JSON.parse(localStorage.getItem(KEYS.scenes) || "[]"),
+      logs: JSON.parse(localStorage.getItem(KEYS.logs) || "[]"),
+      session: { principal: "Studio Editor", ou: "OU=Post-Production Editors", group: "GG-Senior-Editors" }
+    };
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(KEYS.session);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.session = { ...state.session, ...parsed };
+          document.getElementById("session-rbac").textContent = `RBAC Active • ${state.session.group || "Authorized"}`;
+        }
+      } catch (e) {}
+      document.getElementById("session-principal").textContent = state.session.principal;
+      document.getElementById("session-ou").textContent = ` • ${state.session.ou}`;
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.52);
+        });
+      } catch (e) {}
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEYS.scenes, JSON.stringify(state.scenes));
+      localStorage.setItem(KEYS.logs, JSON.stringify(state.logs));
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.secondsLeft / 60)).padStart(2, "0");
+      const s = String(state.secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+      document.getElementById("stat-mode").textContent = state.mode === "focus" ? "FOCUS (25m)" : "BREAK (5m)";
+    }
+
+    function startTimer() {
+      if (state.interval) return;
+      state.interval = setInterval(() => {
+        if (state.secondsLeft > 0) {
+          state.secondsLeft--;
+          updateTimerDisplay();
+        } else {
+          pauseTimer();
+          playChime();
+          completeCycle();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(state.interval);
+      state.interval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      state.secondsLeft = state.mode === "focus" ? 25 * 60 : 5 * 60;
+      updateTimerDisplay();
+    }
+
+    function toggleMode() {
+      state.mode = state.mode === "focus" ? "break" : "focus";
+      resetTimer();
+    }
+
+    function completeCycle() {
+      const mins = state.mode === "focus" ? 25 : 5;
+      const activeScene = state.scenes.find(s => s.id === state.activeSceneId);
+      const sceneTitle = activeScene ? activeScene.title : "General Timeline Polish";
+
+      if (state.mode === "focus" && activeScene) {
+        activeScene.pomodoros = (activeScene.pomodoros || 0) + 1;
+      }
+
+      state.logs.unshift({
+        timestamp: new Date().toLocaleString(),
+        principal: state.session.principal,
+        scene: sceneTitle,
+        mode: state.mode.toUpperCase(),
+        minutes: mins
+      });
+
+      saveAll();
+      renderAll();
+      toggleMode();
+    }
+
+    function addScene(e) {
+      e.preventDefault();
+      const title = document.getElementById("new-scene-title").value.trim();
+      const durationSec = parseInt(document.getElementById("new-scene-sec").value, 10) || 30;
+      const lut = document.getElementById("new-scene-lut").value;
+      if (!title) return;
+
+      const newScene = {
+        id: "SCN-" + Date.now().toString().slice(-5),
+        title,
+        durationSec,
+        lut,
+        pomodoros: 0
+      };
+      state.scenes.unshift(newScene);
+      if (!state.activeSceneId) selectScene(newScene.id);
+      document.getElementById("new-scene-title").value = "";
+      saveAll();
+      renderAll();
+    }
+
+    function selectScene(id) {
+      state.activeSceneId = id;
+      const found = state.scenes.find(s => s.id === id);
+      document.getElementById("active-scene-label").textContent = found ? found.title : "General Timeline Polish";
+    }
+
+    function deleteScene(id) {
+      state.scenes = state.scenes.filter(s => s.id !== id);
+      if (state.activeSceneId === id) selectScene(null);
+      saveAll();
+      renderAll();
+    }
+
+    function sendToCoronaForge(id) {
+      const scene = state.scenes.find(s => s.id === id);
+      if (!scene) return;
+      const payload = {
+        schema: "corona-ecosystem-handoff-v14",
+        direction: "corona-cut -> corona-forge",
+        session: state.session,
+        scenePayload: scene,
+        returnCallbackUrl: window.location.origin
+      };
+      localStorage.setItem(KEYS.forgeOutbox, JSON.stringify(payload));
+      const encoded = encodeURIComponent(JSON.stringify(payload));
+      window.open(`${FORGE_URL}/?forge_scene=${encoded}`, "_blank", "noopener");
+    }
+
+    function renderAll() {
+      const focusLogs = state.logs.filter(l => l.mode === "FOCUS");
+      document.getElementById("stat-sessions").textContent = focusLogs.length;
+      document.getElementById("stat-minutes").textContent = focusLogs.reduce((sum, l) => sum + l.minutes, 0);
+      document.getElementById("stat-scenes").textContent = state.scenes.length;
+
+      const sceneBody = document.getElementById("scene-table-body");
+      sceneBody.innerHTML = state.scenes.length
+        ? state.scenes.map(s => `
+            <tr>
+              <td><strong>${s.title}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${s.id}</span></td>
+              <td>${s.durationSec}s</td>
+              <td><code>${s.lut}</code></td>
+              <td><strong>${s.pomodoros || 0}</strong> cuts</td>
+              <td>
+                <div class="action-group">
+                  <button class="btn-secondary btn-sm" onclick="selectScene('${s.id}')">Load Timer</button>
+                  <button class="btn-blue btn-sm" onclick="sendToCoronaForge('${s.id}')">Send to Forge →</button>
+                  <button class="btn-secondary btn-sm" onclick="deleteScene('${s.id}')">✕</button>
+                </div>
+              </td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No scenes yet—add your first cut above.</td></tr>`;
+
+      const logBody = document.getElementById("log-table-body");
+      logBody.innerHTML = state.logs.length
+        ? state.logs.map(l => `
+            <tr>
+              <td>${l.timestamp}</td>
+              <td>${l.principal}</td>
+              <td>${l.scene}</td>
+              <td>${l.mode}</td>
+              <td>${l.minutes}m</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);text-align:center;">No completed cuts recorded yet.</td></tr>`;
+    }
+
+    function exportCSV() {
+      const rows = [["Timestamp", "Principal", "Scene", "Mode", "Minutes"], ...state.logs.map(l => [l.timestamp, l.principal, l.scene, l.mode, l.minutes])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadFile(csv, "corona-cut-v14-sessions.csv", "text/csv");
+    }
+
+    function exportJSON() {
+      const bundle = { version: "14.0.0", exportedAt: new Date().toISOString(), scenes: state.scenes, logs: state.logs };
+      downloadFile(JSON.stringify(bundle, null, 2), "corona-cut-v14-backup.json", "application/json");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.scenes)) state.scenes = data.scenes;
+          if (Array.isArray(data.logs)) state.logs = data.logs;
+          saveAll();
+          renderAll();
+        } catch (err) {
+          alert("Invalid Corona Cut v14 JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearLogs() {
+      if (!confirm("Clear all completed cut logs?")) return;
+      state.logs = [];
+      saveAll();
+      renderAll();
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    loadSession();
+    updateTimerDisplay();
+    renderAll();
+  </script>
+</body>
+</html>
