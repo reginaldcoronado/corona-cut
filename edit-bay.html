@@ -580,6 +580,131 @@
 
     initBayDropAndInput();
     renderBayStage();
+/* ==========================================================================
+   CORONA CUT v14.2.0 -> CORONA FORGE NLE EDIT BAY RECEIVER (?forge_scene=...)
+   ========================================================================== */
+(function initCoronaCutEditBayReceiver() {
+  const params = new URLSearchParams(window.location.search);
+  const rawPayload = params.get("forge_scene");
+  if (!rawPayload) return;
+
+  try {
+    const handoff = JSON.parse(decodeURIComponent(rawPayload));
+    if (!handoff || !handoff.scenePayload) return;
+
+    // 1. Persist blueprint & sync RBAC session
+    localStorage.setItem("coronaforge_handoff_blueprint", JSON.stringify(handoff));
+    if (handoff.session) {
+      localStorage.setItem("coronacut_active_session", JSON.stringify(handoff.session));
+    }
+
+    const scene = handoff.scenePayload;
+    const gfx = scene.graphicAsset || null;
+
+    // 2. Clean ?forge_scene= from the address bar
+    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+
+    // 3. Render Incoming Handoff Control Dock above the 1280x720 NLE stage
+    const dock = document.createElement("div");
+    dock.id = "forge-handoff-dock";
+    dock.style.cssText = [
+      "background:#131823",
+      "border:1px solid #3b82f6",
+      "border-left:5px solid #10b981",
+      "color:#f1f5f9",
+      "padding:14px 20px",
+      "margin:14px auto",
+      "max-width:1240px",
+      "border-radius:10px",
+      "display:flex",
+      "justify-content:space-between",
+      "align-items:center",
+      "flex-wrap:wrap",
+      "gap:12px",
+      "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif",
+      "box-shadow:0 8px 24px rgba(0,0,0,0.45)",
+      "position:relative",
+      "z-index:50"
+    ].join(";");
+
+    const assetBadge = gfx
+      ? `<span style="background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);padding:2px 8px;border-radius:6px;font-size:0.78rem;margin-left:8px;">Track 1 Asset: ${gfx.fileName} (${gfx.dimensions})</span>`
+      : `<span style="background:rgba(59,130,246,0.18);color:#93c5fd;padding:2px 8px;border-radius:6px;font-size:0.78rem;margin-left:8px;">Scene Blueprint</span>`;
+
+    dock.innerHTML = `
+      <div>
+        <div style="font-size:0.76rem;text-transform:uppercase;letter-spacing:0.6px;color:#93c5fd;font-weight:700;">
+          Corona Cut v14 Handoff Received • Principal: ${(handoff.session && handoff.session.principal) || "Studio Editor"}
+        </div>
+        <div style="font-size:1.02rem;font-weight:800;margin-top:2px;">
+          ${scene.title} <span style="color:#94a3b8;font-weight:500;">(${scene.id} • ${scene.durationSec}s • LUT: ${scene.lut})</span>
+          ${assetBadge}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="forge-load-track1-btn" style="background:#10b981;color:#06281e;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">
+          Reload onto Track 1 (1280×720)
+        </button>
+        <a href="${handoff.returnCallbackUrl || "https://corona-cut.pages.dev/edit-bay"}" style="background:#1a2130;color:#e2e8f0;border:1px solid #263044;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:0.85rem;font-weight:600;">
+          ← Back to Corona Cut Edit Bay
+        </a>
+        <button type="button" onclick="document.getElementById('forge-handoff-dock').remove()" style="background:transparent;color:#94a3b8;border:1px solid #263044;padding:8px 10px;border-radius:8px;cursor:pointer;">
+          ✕
+        </button>
+      </div>
+    `;
+
+    const container = document.querySelector("main") || document.body;
+    container.insertBefore(dock, container.firstChild);
+
+    // 4. Draw Track 1 Clip Slate onto the 1280x720 NLE Canvas
+    function loadSceneOntoTrack1() {
+      const nleCanvas = document.querySelector("canvas");
+      if (nleCanvas) {
+        const ctx = nleCanvas.getContext("2d");
+        const w = nleCanvas.width || 1280;
+        const h = nleCanvas.height || 720;
+
+        ctx.fillStyle = "#0b0e14";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(32, 32, w - 64, h - 64);
+
+        ctx.fillStyle = "#6ee7b7";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText(`TRACK 1 [V1] // ${scene.id} • ${scene.durationSec}s • LUT: ${(scene.lut || "neutral-rec709").toUpperCase()}`, 64, 96);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 36px sans-serif";
+        ctx.fillText(scene.title, 64, 152);
+
+        if (gfx) {
+          ctx.fillStyle = "#93c5fd";
+          ctx.font = "22px monospace";
+          ctx.fillText(`ATTACHED GRAPHIC: ${gfx.fileName} (${gfx.dimensions} • ${gfx.formatType})`, 64, 206);
+        }
+      }
+
+      if (typeof window.addTrack1ClipFromHandoff === "function") {
+        window.addTrack1ClipFromHandoff(handoff);
+      }
+
+      const btn = document.getElementById("forge-load-track1-btn");
+      if (btn) {
+        btn.textContent = "✓ Active on Track 1";
+        btn.style.background = "#2563eb";
+        btn.style.color = "#ffffff";
+      }
+    }
+
+    document.getElementById("forge-load-track1-btn").addEventListener("click", loadSceneOntoTrack1);
+    setTimeout(loadSceneOntoTrack1, 250);
+  } catch (err) {
+    console.warn("Corona Cut ?forge_scene= handoff skipped:", err);
+  }
+})();
   </script>
 </body>
 </html>
