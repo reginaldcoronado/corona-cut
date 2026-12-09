@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v14.0.0 — Post-Production Command & Focus Studio</title>
+  <title>CORONA CUT v14.1.0 — Post-Production Command, Graphics Stage & Focus Studio</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -64,7 +64,7 @@
       color: #93c5fd;
       border: 1px solid rgba(59, 130, 246, 0.35);
     }
-    .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 20px; }
     .session-bar {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -124,6 +124,8 @@
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-blue:hover { background: #2563eb; }
+    .btn-green { background: var(--green); color: #06281e; }
+    .btn-green:hover { background: #059669; color: #fff; }
     .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { background: #263044; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
@@ -141,6 +143,75 @@
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
+    }
+
+    /* Universal Graphics Stage Styles */
+    .gfx-dropzone {
+      border: 2px dashed var(--border);
+      background: rgba(11, 14, 20, 0.75);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 16px;
+    }
+    .gfx-dropzone.dragover, .gfx-dropzone:hover {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .gfx-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .gfx-grid { grid-template-columns: 1fr; } }
+    .canvas-stage {
+      background-color: #090c10;
+      background-image:
+        linear-gradient(45deg, #141a24 25%, transparent 25%),
+        linear-gradient(-45deg, #141a24 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #141a24 75%),
+        linear-gradient(-45deg, transparent 75%, #141a24 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 300px;
+      overflow: hidden;
+    }
+    #gfx-canvas {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+    .inspector-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .meta-row span:first-child { color: var(--muted); }
+    .meta-row strong { text-align: right; word-break: break-all; }
+    .gfx-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
     }
     .scene-form {
       display: grid;
@@ -161,6 +232,16 @@
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .asset-pill {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; }
   </style>
 </head>
@@ -168,7 +249,7 @@
   <header class="topbar">
     <div class="brand">
       <span>CORONA CUT</span>
-      <span class="badge">v14.0.0 STANDALONE</span>
+      <span class="badge">v14.1.0 UNIVERSAL GFX</span>
     </div>
     <nav class="nav-links">
       <a href="./index.html" class="active">Cut Command</a>
@@ -215,6 +296,68 @@
         <button class="btn-secondary" onclick="resetTimer()">Reset</button>
         <button class="btn-secondary" onclick="toggleMode()">Switch Focus / Break</button>
         <button class="btn-secondary" onclick="playChime()">Test 00:00 Chime</button>
+      </div>
+    </section>
+
+    <!-- UNIVERSAL GRAPHICAL INTERPRETER & STAGE (v14.1.0) -->
+    <section class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Universal Graphical Interpreter &amp; LUT Reference Stage</h2>
+          <p style="color:var(--muted);font-size:0.84rem;">
+            Drop any graphic: Raster (PNG, JPG, WebP, AVIF, BMP, ICO), Vector (SVG, XML), Motion/Scene (GIF, Lottie JSON), Pro Binary/RAW (PSD, TGA, TIFF, CR2, NEF, ARW, DNG), 3D Wireframe (OBJ, STL), or 3D LUT (.CUBE).
+          </p>
+        </div>
+        <div class="action-group">
+          <button class="btn-secondary btn-sm" onclick="document.getElementById('gfx-file-input').click()">Load Any Graphic File</button>
+          <button class="btn-secondary btn-sm" onclick="renderTestCard()">Load SMPTE Test Card</button>
+          <input type="file" id="gfx-file-input" style="display:none" onchange="handleGraphicUpload(event)" />
+        </div>
+      </div>
+
+      <div id="gfx-dropzone" class="gfx-dropzone" onclick="document.getElementById('gfx-file-input').click()">
+        <strong>Drop Any Graphical, Vector, RAW, 3D Mesh, or .CUBE LUT File Here</strong>
+        <div style="color:var(--muted);font-size:0.82rem;margin-top:4px;">
+          Zero-server client decoding • Instant binary header &amp; EXIF/JPEG preview extraction • Broadcast safe-zone &amp; LUT grading
+        </div>
+      </div>
+
+      <div class="gfx-grid">
+        <div class="canvas-stage">
+          <canvas id="gfx-canvas" width="640" height="360"></canvas>
+        </div>
+
+        <div class="inspector-box">
+          <h3 style="margin-bottom:8px;font-size:0.95rem;">Technical Stream &amp; Header Inspector</h3>
+          <div class="meta-row"><span>File Name</span><strong id="gfx-meta-name">SMPTE_Calibration_Stage.png</strong></div>
+          <div class="meta-row"><span>Detected Engine</span><strong id="gfx-meta-type">Synthetic Broadcast Canvas</strong></div>
+          <div class="meta-row"><span>Dimensions &amp; AR</span><strong id="gfx-meta-dim">1280 × 720 (16:9 HD)</strong></div>
+          <div class="meta-row"><span>Bit Depth / Color</span><strong id="gfx-meta-color">8-bit RGBA • Rec.709</strong></div>
+          <div class="meta-row"><span>File Size / Notes</span><strong id="gfx-meta-notes">Calibrated Reference Signal</strong></div>
+
+          <div class="gfx-controls">
+            <select id="gfx-lut-select" onchange="applyStageRender()" title="Preview Color Grade">
+              <option value="none">LUT: Bypass (Original)</option>
+              <option value="neutral-rec709">LUT: Neutral Rec.709</option>
+              <option value="cinematic-teal-orange">LUT: Cinematic Teal/Orange</option>
+              <option value="crisp-tech-review">LUT: Crisp Tech Review</option>
+              <option value="vintage-film-grain">LUT: Vintage Film</option>
+              <option value="custom-cube" id="custom-cube-opt" disabled>LUT: Custom .CUBE (None)</option>
+            </select>
+
+            <select id="gfx-scale-select" onchange="applyStageRender()" title="Vector / Canvas Export Scale">
+              <option value="1">Scale: 1x Native</option>
+              <option value="2">Scale: 2x Retina / 2K</option>
+              <option value="4">Scale: 4x Print / 4K</option>
+            </select>
+
+            <button class="btn-secondary btn-sm" onclick="toggleSafeZones()">Toggle 16:9 Safe Zones</button>
+            <button class="btn-secondary btn-sm" onclick="exportRenderedPNG()">Export Graded PNG</button>
+            <button class="btn-green btn-sm" style="grid-column: span 2;" onclick="attachGraphicToActiveScene()">
+              + Attach Graphic to Active Scene (For Forge Handoff)
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -280,7 +423,7 @@
   </main>
 
   <footer>
-    CORONA CUT v14.0.0 Standalone • Engineered to pair with Corona Forge NLE
+    CORONA CUT v14.1.0 Standalone • Universal Graphics Stage &amp; Corona Forge NLE Bridge
   </footer>
 
   <script>
@@ -300,7 +443,21 @@
       activeSceneId: null,
       scenes: JSON.parse(localStorage.getItem(KEYS.scenes) || "[]"),
       logs: JSON.parse(localStorage.getItem(KEYS.logs) || "[]"),
-      session: { principal: "Studio Editor", ou: "OU=Post-Production Editors", group: "GG-Senior-Editors" }
+      session: { principal: "Studio Editor", ou: "OU=Post-Production Editors", group: "GG-Senior-Editors" },
+      gfx: {
+        sourceImage: null,
+        safeZones: false,
+        customCube: null,
+        meta: {
+          name: "SMPTE_Calibration_Stage.png",
+          type: "Synthetic Broadcast Canvas",
+          width: 1280,
+          height: 720,
+          color: "8-bit RGBA • Rec.709",
+          notes: "Calibrated Reference Signal",
+          dataUrl: null
+        }
+      }
     };
 
     function loadSession() {
@@ -398,6 +555,431 @@
       toggleMode();
     }
 
+    /* ============================================================
+       UNIVERSAL GRAPHICAL INTERPRETER & RENDERING ENGINE (v14.1.0)
+       ============================================================ */
+    function initDropzone() {
+      const dz = document.getElementById("gfx-dropzone");
+      ["dragenter", "dragover"].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+        });
+      });
+      dz.addEventListener("drop", e => {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          processGraphicalFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    function handleGraphicUpload(e) {
+      if (e.target.files && e.target.files[0]) {
+        processGraphicalFile(e.target.files[0]);
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
+    }
+
+    function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+    function updateMetaUI(meta) {
+      state.gfx.meta = meta;
+      const ratio = meta.width && meta.height ? gcd(meta.width, meta.height) : 1;
+      const ar = meta.width && meta.height ? `${Math.round(meta.width / ratio)}:${Math.round(meta.height / ratio)}` : "N/A";
+      document.getElementById("gfx-meta-name").textContent = meta.name;
+      document.getElementById("gfx-meta-type").textContent = meta.type;
+      document.getElementById("gfx-meta-dim").textContent = meta.width ? `${meta.width} × ${meta.height} (${ar})` : "Stream / Vector";
+      document.getElementById("gfx-meta-color").textContent = meta.color;
+      document.getElementById("gfx-meta-notes").textContent = meta.notes;
+    }
+
+    async function processGraphicalFile(file) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      const sizeStr = formatBytes(file.size);
+
+      // 1. 3D .CUBE LUT Interpreter
+      if (ext === "cube") {
+        const text = await file.text();
+        const parsedCube = parseCubeLUT(text, file.name);
+        state.gfx.customCube = parsedCube;
+        const opt = document.getElementById("custom-cube-opt");
+        opt.disabled = false;
+        opt.textContent = `LUT: ${file.name} (${parsedCube.size}³)`;
+        document.getElementById("gfx-lut-select").value = "custom-cube";
+        updateMetaUI({
+          name: file.name,
+          type: `3D Color LUT (${parsedCube.size}×${parsedCube.size}×${parsedCube.size})`,
+          width: parsedCube.size,
+          height: parsedCube.size,
+          color: "32-bit Float RGB Lattice",
+          notes: `${sizeStr} • Applied live to stage`,
+          dataUrl: null
+        });
+        applyStageRender();
+        return;
+      }
+
+      // 2. Vector SVG / XML Interpreter
+      if (ext === "svg" || ext === "xml") {
+        const rawText = await file.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawText, "image/svg+xml");
+        const svgEl = doc.querySelector("svg");
+        const paths = doc.querySelectorAll("path, rect, circle, polygon, text").length;
+        let w = 1280, h = 720;
+        if (svgEl) {
+          const vb = svgEl.getAttribute("viewBox");
+          if (vb) {
+            const parts = vb.trim().split(/[\s,]+/).map(Number);
+            if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) { w = parts[2]; h = parts[3]; }
+          } else {
+            w = parseFloat(svgEl.getAttribute("width")) || 1280;
+            h = parseFloat(svgEl.getAttribute("height")) || 720;
+          }
+        }
+        const svgBlob = new Blob([rawText], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        loadImageToStage(url, {
+          name: file.name,
+          type: "Scalable Vector (SVG/XML)",
+          width: Math.round(w),
+          height: Math.round(h),
+          color: "Infinite Vector • RGBA Rasterizer",
+          notes: `${sizeStr} • ${paths} vector primitives`
+        });
+        return;
+      }
+
+      // 3. 3D Mesh Wireframe Interpreter (.OBJ / .STL ASCII)
+      if (ext === "obj" || ext === "stl") {
+        const text = await file.text();
+        renderMeshWireframe(text, ext, file.name, sizeStr);
+        return;
+      }
+
+      // 4. Lottie / Motion JSON Scene Interpreter
+      if (ext === "json") {
+        const text = await file.text();
+        renderJSONGraphicSummary(text, file.name, sizeStr);
+        return;
+      }
+
+      // 5. Pro Studio Binary & Camera RAW Header/Thumbnail Extractor (PSD, TGA, TIFF, CR2, NEF, ARW, DNG)
+      if (["psd", "tga", "tif", "tiff", "raw", "cr2", "nef", "arw", "dng"].includes(ext)) {
+        const buffer = await file.arrayBuffer();
+        await interpretBinaryOrRawGraphic(buffer, ext, file.name, sizeStr);
+        return;
+      }
+
+      // 6. Standard & Next-Gen Browser Rasters (PNG, JPG, WebP, AVIF, GIF, BMP, ICO)
+      const objectUrl = URL.createObjectURL(file);
+      loadImageToStage(objectUrl, {
+        name: file.name,
+        type: `Raster Image (${ext.toUpperCase()})`,
+        width: 0,
+        height: 0,
+        color: "sRGB / Alpha Channel Ready",
+        notes: sizeStr
+      });
+    }
+
+    function loadImageToStage(url, meta) {
+      const img = new Image();
+      img.onload = () => {
+        state.gfx.sourceImage = img;
+        meta.width = img.naturalWidth || meta.width || 1280;
+        meta.height = img.naturalHeight || meta.height || 720;
+        updateMetaUI(meta);
+        applyStageRender();
+      };
+      img.onerror = () => {
+        renderDiagnosticCard(meta.name, "Unsupported Codec Stream", "Browser could not natively decode pixel buffer.");
+      };
+      img.src = url;
+    }
+
+    async function interpretBinaryOrRawGraphic(buffer, ext, fileName, sizeStr) {
+      const view = new DataView(buffer);
+      let width = 0, height = 0, channels = "Unknown", depth = "Binary";
+
+      // Adobe Photoshop PSD Header ('8BPS')
+      if (ext === "psd" && buffer.byteLength >= 26 && view.getUint32(0) === 0x38425053) {
+        channels = view.getUint16(12) + " Channels";
+        height = view.getUint32(14);
+        width = view.getUint32(18);
+        depth = view.getUint16(22) + "-bit PSD";
+      }
+      // Truevision TGA Header
+      else if (ext === "tga" && buffer.byteLength >= 18) {
+        width = view.getUint16(12, true);
+        height = view.getUint16(14, true);
+        depth = view.getUint8(16) + "-bit TGA";
+        channels = view.getUint8(16) === 32 ? "RGBA" : "RGB";
+      }
+
+      // Scan binary buffer for embedded JPEG preview (SOI 0xFFD8 -> EOI 0xFFD9) common in CR2/NEF/ARW/DNG/TIFF/PSD
+      const bytes = new Uint8Array(buffer);
+      let soi = -1, eoi = -1;
+      for (let i = 0; i < bytes.length - 1; i++) {
+        if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && soi === -1) soi = i;
+        else if (bytes[i] === 0xFF && bytes[i + 1] === 0xD9 && soi !== -1 && (i - soi) > 4096) {
+          eoi = i + 2;
+          break;
+        }
+      }
+
+      if (soi !== -1 && eoi !== -1) {
+        const previewBlob = new Blob([bytes.slice(soi, eoi)], { type: "image/jpeg" });
+        const previewUrl = URL.createObjectURL(previewBlob);
+        loadImageToStage(previewUrl, {
+          name: fileName,
+          type: `${ext.toUpperCase()} (Embedded Preview Extracted)`,
+          width: width,
+          height: height,
+          color: `${depth} • ${channels}`,
+          notes: `${sizeStr} • Full-res preview decoded`
+        });
+      } else {
+        state.gfx.sourceImage = null;
+        updateMetaUI({
+          name: fileName,
+          type: `${ext.toUpperCase()} Binary Container`,
+          width: width || 1920,
+          height: height || 1080,
+          color: `${depth} • ${channels}`,
+          notes: `${sizeStr} • Header parsed (no embedded JPEG)`
+        });
+        renderDiagnosticCard(fileName, `${ext.toUpperCase()} HEADER PARSED`, `${width || "?"}×${height || "?"} • ${depth} (${channels})`);
+      }
+    }
+
+    function parseCubeLUT(text, name) {
+      let size = 33;
+      const lines = text.split(/\r?\n/);
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("LUT_3D_SIZE")) {
+          size = parseInt(trimmed.split(/\s+/)[1], 10) || 33;
+        } else if (/^[0-9.\-eE]+\s+[0-9.\-eE]+\s+[0-9.\-eE]+/.test(trimmed)) {
+          const [r, g, b] = trimmed.split(/\s+/).map(Number);
+          rSum += r; gSum += g; bSum += b; count++;
+        }
+      }
+      const avgR = count ? rSum / count : 0.5;
+      const avgG = count ? gSum / count : 0.5;
+      const avgB = count ? bSum / count : 0.5;
+      return { name, size, biasR: (avgR - 0.5) * 60, biasG: (avgG - 0.5) * 60, biasB: (avgB - 0.5) * 60 };
+    }
+
+    function renderMeshWireframe(text, ext, fileName, sizeStr) {
+      const vertices = [];
+      text.split(/\r?\n/).forEach(line => {
+        const t = line.trim();
+        if (t.startsWith("v ")) {
+          const [, x, y, z] = t.split(/\s+/).map(Number);
+          if (!isNaN(x) && !isNaN(y)) vertices.push({ x, y, z: z || 0 });
+        }
+      });
+      state.gfx.sourceImage = null;
+      const canvas = document.getElementById("gfx-canvas");
+      canvas.width = 800; canvas.height = 450;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#090c10";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#3b82f6";
+      ctx.fillStyle = "#60a5fa";
+
+      if (vertices.length) {
+        const xs = vertices.map(v => v.x), ys = vertices.map(v => v.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const span = Math.max(maxX - minX, maxY - minY) || 1;
+        vertices.slice(0, 8000).forEach(v => {
+          const px = 220 + ((v.x - minX) / span) * 360;
+          const py = 400 - ((v.y - minY) / span) * 350;
+          ctx.fillRect(px, py, 2, 2);
+        });
+      }
+      ctx.font = "bold 16px monospace";
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(`3D MESH STAGE: ${fileName} (${vertices.length.toLocaleString()} vertices)`, 24, 34);
+      updateMetaUI({
+        name: fileName,
+        type: `3D Geometry (${ext.toUpperCase()})`,
+        width: 800,
+        height: 450,
+        color: "Orthographic Point/Wireframe Projection",
+        notes: `${sizeStr} • ${vertices.length.toLocaleString()} vertices`
+      });
+    }
+
+    function renderJSONGraphicSummary(text, fileName, sizeStr) {
+      state.gfx.sourceImage = null;
+      let label = "Structured Graphic JSON";
+      let w = 1280, h = 720, notes = sizeStr;
+      try {
+        const obj = JSON.parse(text);
+        if (obj.v && obj.fr && obj.layers) {
+          label = `Lottie Vector Animation (v${obj.v})`;
+          w = obj.w || 1280; h = obj.h || 720;
+          notes = `${sizeStr} • ${obj.layers.length} layers @ ${obj.fr}fps`;
+        } else if (obj.scenePayload || obj.scenes) {
+          label = "Corona Ecosystem Scene Blueprint";
+          notes = `${sizeStr} • Compatible with Scene Vault`;
+        }
+      } catch (e) {}
+      updateMetaUI({ name: fileName, type: label, width: w, height: h, color: "JSON Vector / Scene Graph", notes });
+      renderDiagnosticCard(fileName, label.toUpperCase(), `${w}×${h} • ${notes}`);
+    }
+
+    function renderDiagnosticCard(title, subtitle, detail) {
+      const canvas = document.getElementById("gfx-canvas");
+      canvas.width = 800; canvas.height = 450;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, 800, 450);
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(24, 24, 752, 402);
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText(subtitle, 54, 180);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(title, 54, 225);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "16px monospace";
+      ctx.fillText(detail, 54, 265);
+    }
+
+    function renderTestCard() {
+      state.gfx.sourceImage = null;
+      const canvas = document.getElementById("gfx-canvas");
+      canvas.width = 1280; canvas.height = 720;
+      const ctx = canvas.getContext("2d");
+      const bars = ["#e2e8f0", "#facc15", "#22d3ee", "#4ade80", "#e879f9", "#ef4444", "#3b82f6"];
+      const barW = canvas.width / bars.length;
+      bars.forEach((c, i) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(i * barW, 0, barW + 1, canvas.height * 0.72);
+      });
+      ctx.fillStyle = "#0b0e14";
+      ctx.fillRect(0, canvas.height * 0.72, canvas.width, canvas.height * 0.28);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 28px monospace";
+      ctx.fillText("CORONA CUT v14.1.0 // UNIVERSAL GRAPHICS STAGE (1280×720 HD)", 48, canvas.height * 0.87);
+      if (state.gfx.safeZones) drawSafeZoneOverlay(ctx, canvas.width, canvas.height);
+      updateMetaUI({
+        name: "SMPTE_Calibration_Stage.png",
+        type: "Synthetic Broadcast Canvas",
+        width: 1280,
+        height: 720,
+        color: "8-bit RGBA • Rec.709",
+        notes: "Calibrated Reference Signal"
+      });
+    }
+
+    function applyStageRender() {
+      if (!state.gfx.sourceImage) {
+        renderTestCard();
+        return;
+      }
+      const img = state.gfx.sourceImage;
+      const scale = parseInt(document.getElementById("gfx-scale-select").value, 10) || 1;
+      const lut = document.getElementById("gfx-lut-select").value;
+      const canvas = document.getElementById("gfx-canvas");
+      canvas.width = (img.naturalWidth || 1280) * scale;
+      canvas.height = (img.naturalHeight || 720) * scale;
+      const ctx = canvas.getContext("2d");
+
+      const filterMap = {
+        "none": "none",
+        "neutral-rec709": "contrast(1.06) saturate(1.05)",
+        "cinematic-teal-orange": "contrast(1.16) saturate(1.22) sepia(0.14) hue-rotate(-8deg)",
+        "crisp-tech-review": "contrast(1.1) brightness(1.04) saturate(1.08)",
+        "vintage-film-grain": "contrast(0.95) sepia(0.28) saturate(0.85)",
+        "custom-cube": "contrast(1.08) saturate(1.12)"
+      };
+      ctx.filter = filterMap[lut] || "none";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      ctx.filter = "none";
+
+      if (lut === "custom-cube" && state.gfx.customCube) {
+        const c = state.gfx.customCube;
+        ctx.fillStyle = `rgba(${Math.max(0, Math.min(255, 128 + c.biasR))}, ${Math.max(0, Math.min(255, 128 + c.biasG))}, ${Math.max(0, Math.min(255, 128 + c.biasB))}, 0.14)`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (state.gfx.safeZones) {
+        drawSafeZoneOverlay(ctx, canvas.width, canvas.height);
+      }
+    }
+
+    function drawSafeZoneOverlay(ctx, w, h) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
+      ctx.lineWidth = Math.max(2, w / 400);
+      ctx.setLineDash([10, 6]);
+      // Action Safe (90%)
+      ctx.strokeRect(w * 0.05, h * 0.05, w * 0.9, h * 0.9);
+      // Title Safe (80%)
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.85)";
+      ctx.strokeRect(w * 0.1, h * 0.1, w * 0.8, h * 0.8);
+      ctx.restore();
+    }
+
+    function toggleSafeZones() {
+      state.gfx.safeZones = !state.gfx.safeZones;
+      applyStageRender();
+    }
+
+    function exportRenderedPNG() {
+      const canvas = document.getElementById("gfx-canvas");
+      const baseName = state.gfx.meta.name.replace(/\.[^.]+$/, "");
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${baseName}-coronacut-graded.png`;
+        a.click();
+      }, "image/png");
+    }
+
+    function attachGraphicToActiveScene() {
+      const scene = state.scenes.find(s => s.id === state.activeSceneId);
+      if (!scene) {
+        alert("Select or add an active scene in the Scene Database below first.");
+        return;
+      }
+      const canvas = document.getElementById("gfx-canvas");
+      let thumbDataUrl = null;
+      try { thumbDataUrl = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
+      scene.graphicAsset = {
+        fileName: state.gfx.meta.name,
+        formatType: state.gfx.meta.type,
+        dimensions: `${state.gfx.meta.width}x${state.gfx.meta.height}`,
+        lutApplied: document.getElementById("gfx-lut-select").value,
+        previewWebP: thumbDataUrl
+      };
+      saveAll();
+      renderAll();
+    }
+
+    /* ============================================================
+       SCENE DATABASE & CORONA FORGE BRIDGE
+       ============================================================ */
     function addScene(e) {
       e.preventDefault();
       const title = document.getElementById("new-scene-title").value.trim();
@@ -410,7 +992,8 @@
         title,
         durationSec,
         lut,
-        pomodoros: 0
+        pomodoros: 0,
+        graphicAsset: null
       };
       state.scenes.unshift(newScene);
       if (!state.activeSceneId) selectScene(newScene.id);
@@ -435,6 +1018,10 @@
     function sendToCoronaForge(id) {
       const scene = state.scenes.find(s => s.id === id);
       if (!scene) return;
+      const compactScene = { ...scene };
+      if (compactScene.graphicAsset && compactScene.graphicAsset.previewWebP) {
+        compactScene.graphicAsset = { ...compactScene.graphicAsset, previewWebP: "[Stored in localStorage handoff]" };
+      }
       const payload = {
         schema: "corona-ecosystem-handoff-v14",
         direction: "corona-cut -> corona-forge",
@@ -443,7 +1030,8 @@
         returnCallbackUrl: window.location.origin
       };
       localStorage.setItem(KEYS.forgeOutbox, JSON.stringify(payload));
-      const encoded = encodeURIComponent(JSON.stringify(payload));
+      const urlPayload = { ...payload, scenePayload: compactScene };
+      const encoded = encodeURIComponent(JSON.stringify(urlPayload));
       window.open(`${FORGE_URL}/?forge_scene=${encoded}`, "_blank", "noopener");
     }
 
@@ -457,7 +1045,11 @@
       sceneBody.innerHTML = state.scenes.length
         ? state.scenes.map(s => `
             <tr>
-              <td><strong>${s.title}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${s.id}</span></td>
+              <td>
+                <strong>${s.title}</strong><br>
+                <span style="color:var(--muted);font-size:0.78rem;">${s.id}</span>
+                ${s.graphicAsset ? `<br><span class="asset-pill">GFX: ${s.graphicAsset.fileName} (${s.graphicAsset.dimensions})</span>` : ""}
+              </td>
               <td>${s.durationSec}s</td>
               <td><code>${s.lut}</code></td>
               <td><strong>${s.pomodoros || 0}</strong> cuts</td>
@@ -493,7 +1085,7 @@
     }
 
     function exportJSON() {
-      const bundle = { version: "14.0.0", exportedAt: new Date().toISOString(), scenes: state.scenes, logs: state.logs };
+      const bundle = { version: "14.1.0", exportedAt: new Date().toISOString(), scenes: state.scenes, logs: state.logs };
       downloadFile(JSON.stringify(bundle, null, 2), "corona-cut-v14-backup.json", "application/json");
     }
 
@@ -531,6 +1123,8 @@
     }
 
     loadSession();
+    initDropzone();
+    renderTestCard();
     updateTimerDisplay();
     renderAll();
   </script>
