@@ -3,605 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v14.2.0 — Dedicated Edit Bay &amp; Mastering Stage</title>
+  <title>CORONA CUT v15.0.0 — Easy Picture &amp; Movie Look Studio</title>
+  <script src="./corona-bridge.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #131823;
-      --panel-alt: #1a2130;
-      --border: #263044;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --blue: #3b82f6;
+      --bg: #0b0f19;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
       --green: #10b981;
       --amber: #f59e0b;
+      --purple: #a855f7;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
-    .topbar {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    header {
+      background: #090d16; border-bottom: 2px solid var(--border);
+      padding: 14px 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
     .badge {
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
     }
-    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 6px;
-      transition: 0.2s;
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nav-links a, .pill-btn {
+      text-decoration: none; color: var(--text); background: var(--card);
+      border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); }
-    .nav-links a.forge-link {
-      background: rgba(59, 130, 246, 0.15);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-    }
-    .container { max-width: 1280px; margin: 22px auto; padding: 0 20px; }
-    .bay-layout {
-      display: grid;
-      grid-template-columns: 1.65fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 960px) { .bay-layout { grid-template-columns: 1fr; } }
-    .card-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    button, .btn-label {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transition: 0.15s;
-      display: inline-block;
-      user-select: none;
-    }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-blue:hover { background: #2563eb; }
-    .btn-green { background: var(--green); color: #06281e; }
-    .btn-green:hover { background: #059669; color: #fff; }
-    .btn-secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #263044; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .nav-links a.active { background: #2563eb; border-color: #60a5fa; }
+    .pill-btn.howto { background: linear-gradient(135deg, #2563eb, #10b981); border-color: #fff; }
+    .pill-btn.mode { background: #312e81; border-color: #818cf8; }
 
-    .monitor-stage {
-      background-color: #070a0f;
-      background-image:
-        linear-gradient(45deg, #121824 25%, transparent 25%),
-        linear-gradient(-45deg, #121824 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #121824 75%),
-        linear-gradient(-45deg, transparent 75%, #121824 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    .container {
+      max-width: 1280px; margin: 0 auto; padding: 18px;
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px;
+    }
+    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel); border: 2px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .step-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 12px 0; font-size: 18px; color: #7dd3fc;
+    }
+    .step-num {
+      background: #2563eb; color: #fff; width: 30px; height: 30px;
+      border-radius: 50%; display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
+    }
+
+    .dropzone {
+      border: 3px dashed #38bdf8; border-radius: 14px; background: #0f172a;
+      padding: 14px; text-align: center; transition: 0.15s ease;
+    }
+    .dropzone.dragover { background: #1e3a8a; border-color: #facc15; }
+    canvas#bay-canvas {
+      max-width: 100%; max-height: 410px; border-radius: 10px;
+      background: #020617; display: block; margin: 10px auto;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 410px;
-      cursor: pointer;
     }
-    .monitor-stage.dragover { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
-    #bay-canvas {
-      max-width: 100%;
-      max-height: 460px;
-      border-radius: 6px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+
+    .big-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 16px; border-radius: 12px; border: none; font-size: 15px;
+      font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
     }
-    .slider-group { margin-bottom: 12px; }
-    .slider-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .big-btn:hover { transform: translateY(-1px); }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-amber { background: #f59e0b; color: #1f1300; }
+    .btn-purple { background: #9333ea; color: #fff; }
+    .btn-dark { background: #334155; color: #fff; }
+
+    .buddy-box {
+      background: linear-gradient(135deg, #172554, #1e1b4b);
+      border: 2px solid #60a5fa; border-radius: 14px; padding: 14px;
+      margin-bottom: 16px;
     }
-    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
-    select, input[type="text"] {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.88rem;
+    .buddy-box h3 { margin: 0 0 6px 0; font-size: 17px; color: #93c5fd; }
+    .buddy-box p { margin: 0 0 10px 0; font-size: 15px; color: #f1f5f9; }
+
+    .look-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
     }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.84rem;
-      gap: 10px;
+    .look-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 12px;
+      padding: 11px; text-align: left; color: var(--text); cursor: pointer;
+      font-size: 14px; font-weight: 700;
     }
-    .meta-row span:first-child { color: var(--muted); }
-    .meta-row strong { text-align: right; word-break: break-all; }
-    .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 20px 0 36px; }
+    .look-card.active { border-color: #38bdf8; background: #0c4a6e; }
+
+    .pro-only { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    body.pro-mode .pro-only { display: block; }
+    .slider-row { margin-bottom: 10px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .slider-row input[type="range"] { width: 100%; }
+
+    .action-stack { display: flex; flex-direction: column; gap: 10px; }
+    .qr-modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 9990;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .qr-modal.open { display: flex; }
+    .qr-card {
+      background: #111827; border: 2px solid #38bdf8; border-radius: 16px;
+      padding: 20px; max-width: 420px; width: 100%; text-align: center;
+    }
+    .qr-card canvas { border-radius: 12px; margin: 10px auto; display: block; max-width: 100%; }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header>
     <div class="brand">
-      <span>CORONA CUT</span>
-      <span class="badge">v14.2.0 EDIT BAY</span>
+      <h1>🎞️ CORONA CUT</h1>
+      <span class="badge">v15.0.0 Easy Studio</span>
     </div>
     <nav class="nav-links">
       <a href="./index.html">Cut Command</a>
       <a href="./edit-bay.html" class="active">Edit Bay</a>
-      <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
+      <a href="./studio-ad.html">Studio AD</a>
       <a href="./scene-vault.html">Scene Vault</a>
-      <a href="https://corona-forge.pages.dev" target="_blank" rel="noopener" class="forge-link">Open Corona Forge NLE ↗</a>
+      <button type="button" class="pill-btn howto" data-howto-trigger>❓ How to Do It</button>
+      <button type="button" class="pill-btn mode" id="mode-toggle-btn">🎈 Easy Mode: ON</button>
     </nav>
   </header>
 
   <main class="container">
-    <div class="bay-layout">
-      <!-- LEFT: BROADCAST REFERENCE MONITOR & TIMELINE TRANSPORT -->
-      <div>
-        <section class="card-panel">
-          <div class="panel-header">
-            <div>
-              <h2>Dedicated Mastering Monitor &amp; Color Stage</h2>
-              <p style="color:var(--muted);font-size:0.83rem;">
-                Drop any raster, SVG, PSD, RAW, 3D mesh, or .CUBE LUT anywhere on the window—or click the monitor to load.
-              </p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <label for="bay-file-input" class="btn-label btn-blue btn-sm">Load Media / Graphic</label>
-              <button type="button" class="btn-secondary btn-sm" onclick="renderBayTestCard()">SMPTE Bars</button>
-              <input type="file" id="bay-file-input" accept="image/*,.svg,.xml,.psd,.tga,.tif,.tiff,.raw,.cr2,.nef,.arw,.dng,.obj,.stl,.cube,.json" style="display:none" />
-            </div>
-          </div>
-
-          <label for="bay-file-input" id="bay-dropzone" class="monitor-stage" title="Click or drop any graphic file here">
-            <canvas id="bay-canvas" width="1280" height="720"></canvas>
-          </label>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-secondary btn-sm" onclick="toggleSafeZones()">Toggle 16:9 Safe Zones</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="toggleCenterCrosshair()">Toggle Center Crosshair</button>
-              <button type="button" class="btn-secondary btn-sm" onclick="resetColorWheels()">Reset Grade</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-secondary btn-sm" onclick="exportGradedPNG()">Export Master PNG</button>
-              <button type="button" class="btn-green btn-sm" onclick="saveAndSendToForge()">Save &amp; Send to Corona Forge →</button>
-            </div>
-          </div>
-        </section>
+    <!-- STEP 1: PICTURE STAGE -->
+    <section class="panel" id="step1-panel">
+      <h2 class="step-title"><span class="step-num">1</span> Pick a Picture or Graphic</h2>
+      <div class="dropzone" id="bay-dropzone">
+        <label for="bay-file-input" class="big-btn btn-blue" id="pick-file-btn">📂 Choose Picture from Computer</label>
+        <input type="file" id="bay-file-input" accept="image/*,.svg,.psd,.raw,.cr2,.nef,.dng" style="display:none;" />
+        <p style="margin:8px 0 4px 0;font-size:14px;color:var(--muted);" id="file-status-text">
+          Or drag and drop any picture right into this box!
+        </p>
+        <canvas id="bay-canvas" width="960" height="540"></canvas>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;">
+          <button type="button" class="big-btn btn-dark" id="toggle-safezone-btn">📺 TV &amp; Phone Border Guide: OFF</button>
+          <button type="button" class="big-btn btn-dark" id="scan-qr-btn">📷 Scan QR from Video Maker</button>
+          <input type="file" id="qr-file-input" accept="image/*" style="display:none;" />
+        </div>
       </div>
+    </section>
 
-      <!-- RIGHT: COLOR GRADING WHEELS, LUTS & SCENE METADATA -->
-      <div>
-        <section class="card-panel">
-          <div class="panel-header">
-            <h3>Color Grading &amp; LUT Rack</h3>
-          </div>
+    <!-- STEP 2 & 3: AI BUDDY + SAVE / SEND -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="panel" id="step2-panel">
+        <h2 class="step-title"><span class="step-num">2</span> Pick a Cool Movie Look</h2>
 
-          <div class="slider-group">
-            <div class="slider-label"><span>LUT Preset</span></div>
-            <select id="bay-lut-select" onchange="renderBayStage()">
-              <option value="none">Bypass (Original Signal)</option>
-              <option value="neutral-rec709">Neutral Rec.709</option>
-              <option value="cinematic-teal-orange">Cinematic Teal / Orange</option>
-              <option value="crisp-tech-review">Crisp Tech Review</option>
-              <option value="vintage-film-grain">Vintage Film LUT</option>
-              <option value="custom-cube" id="bay-custom-cube-opt" disabled>Custom .CUBE (None Loaded)</option>
-            </select>
-          </div>
+        <!-- Co-Adaptive Simple AI Card -->
+        <div class="buddy-box" id="ai-buddy-card">
+          <h3 id="buddy-headline">🎨 Color &amp; Look Buddy</h3>
+          <p id="buddy-message">Load a picture on the left, and I'll help you pick the best movie colors!</p>
+          <button type="button" class="big-btn btn-amber" id="buddy-apply-btn">✨ Try Recommended Look</button>
+        </div>
 
-          <div class="slider-group">
-            <div class="slider-label"><span>Exposure / Brightness</span><strong id="val-brightness">100%</strong></div>
-            <input type="range" id="grade-brightness" min="50" max="150" value="100" oninput="renderBayStage()" />
-          </div>
+        <div class="look-grid" id="look-grid">
+          <button type="button" class="look-card active" data-look="neutral-rec709">🌿 Natural &amp; True Colors</button>
+          <button type="button" class="look-card" data-look="cinematic-teal-orange">🎬 Cool Action Movie Colors</button>
+          <button type="button" class="look-card" data-look="crisp-tech-review">☀️ Super Bright &amp; Sharp</button>
+          <button type="button" class="look-card" data-look="vintage-film-grain">🎞️ Warm Retro Story Look</button>
+        </div>
 
-          <div class="slider-group">
-            <div class="slider-label"><span>Contrast</span><strong id="val-contrast">100%</strong></div>
-            <input type="range" id="grade-contrast" min="50" max="160" value="100" oninput="renderBayStage()" />
+        <!-- Pro Mode Sliders (Hidden in Grade-4 Easy Mode) -->
+        <div class="pro-only" id="pro-controls">
+          <strong style="display:block;margin-bottom:8px;color:#38bdf8;">🔧 Pro Color Sliders</strong>
+          <div class="slider-row">
+            <label><span>Brightness (Exposure)</span><span id="val-bright">100%</span></label>
+            <input type="range" id="sl-bright" min="50" max="160" value="100" />
           </div>
+          <div class="slider-row">
+            <label><span>Pop (Contrast)</span><span id="val-contrast">100%</span></label>
+            <input type="range" id="sl-contrast" min="50" max="160" value="100" />
+          </div>
+          <div class="slider-row">
+            <label><span>Color Richness (Saturation)</span><span id="val-sat">100%</span></label>
+            <input type="range" id="sl-sat" min="0" max="180" value="100" />
+          </div>
+        </div>
+      </section>
 
-          <div class="slider-group">
-            <div class="slider-label"><span>Saturation</span><strong id="val-saturate">100%</strong></div>
-            <input type="range" id="grade-saturate" min="0" max="180" value="100" oninput="renderBayStage()" />
-          </div>
-
-          <div class="slider-group">
-            <div class="slider-label"><span>Hue Shift</span><strong id="val-hue">0°</strong></div>
-            <input type="range" id="grade-hue" min="-45" max="45" value="0" oninput="renderBayStage()" />
-          </div>
-        </section>
-
-        <section class="card-panel">
-          <div class="panel-header">
-            <h3>Stream Inspector &amp; Scene Binding</h3>
-          </div>
-          <div class="meta-row"><span>Active File</span><strong id="bay-meta-name">SMPTE_Master_Bars.png</strong></div>
-          <div class="meta-row"><span>Format / Engine</span><strong id="bay-meta-type">Synthetic Reference Canvas</strong></div>
-          <div class="meta-row"><span>Resolution</span><strong id="bay-meta-dim">1280 × 720 (16:9)</strong></div>
-          <div class="meta-row"><span>Stream Notes</span><strong id="bay-meta-notes">Ready for grading</strong></div>
-
-          <div style="margin-top:12px;">
-            <label style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:4px;">Target Scene Title (Syncs with Cut Command &amp; Scene Vault)</label>
-            <input type="text" id="bay-scene-title" placeholder="e.g., SCN-01 Hero Title Graphic" />
-          </div>
-
-          <div class="control-grid">
-            <button type="button" class="btn-secondary btn-sm" onclick="saveAssetToSceneDatabase()">Save to Scene Database</button>
-            <a href="./scene-vault.html" class="btn-label btn-secondary btn-sm" style="text-align:center;text-decoration:none;">Open Scene Vault</a>
-          </div>
-        </section>
-      </div>
+      <section class="panel" id="step3-panel">
+        <h2 class="step-title"><span class="step-num">3</span> Save or Send to Video Maker</h2>
+        <div class="action-stack">
+          <button type="button" class="big-btn btn-green" id="save-ssd-btn">💾 Save Picture to My Computer</button>
+          <button type="button" class="big-btn btn-purple" id="show-qr-btn">📱 Make Magic QR Code (Phone / Other App)</button>
+          <button type="button" class="big-btn btn-blue" id="send-forge-btn">🚀 Send to Video Maker (Corona Forge) →</button>
+        </div>
+      </section>
     </div>
   </main>
 
-  <footer>
-    CORONA CUT v14.2.0 Dedicated Edit Bay • Isolated Workspace for Frame Grading &amp; Corona Forge Handoffs
-  </footer>
+  <!-- Magic QR Modal -->
+  <div class="qr-modal" id="qr-modal">
+    <div class="qr-card">
+      <h3 style="margin:0 0 6px 0;color:#7dd3fc;">📱 Magic Scene QR Code</h3>
+      <p style="margin:0 0 8px 0;font-size:14px;color:#cbd5e1;">Scan this with your phone camera or Corona Forge to copy your look and story notes!</p>
+      <canvas id="qr-canvas"></canvas>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+        <button type="button" class="big-btn btn-blue" id="copy-link-btn">📋 Copy Magic Link</button>
+        <button type="button" class="big-btn btn-dark" id="close-qr-btn">✕ Close</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const KEYS = {
-      session: "coronacut_active_session",
-      scenes: "coronacut_v14_scenes",
-      forgeOutbox: "coronaforge_handoff_blueprint"
-    };
-    const FORGE_URL = "https://corona-forge.pages.dev/edit-bay";
-
-    let bayState = {
-      sourceImage: null,
-      safeZones: true,
-      crosshair: false,
-      customCube: null,
-      meta: {
-        name: "SMPTE_Master_Bars.png",
-        type: "Synthetic Reference Canvas",
-        width: 1280,
-        height: 720,
-        notes: "Ready for grading"
-      }
-    };
-
-    function initBayDropAndInput() {
-      const dz = document.getElementById("bay-dropzone");
-      const fileInput = document.getElementById("bay-file-input");
-
-      if (fileInput) {
-        fileInput.addEventListener("change", function () {
-          if (this.files && this.files[0]) {
-            handleBayFile(this.files[0]);
-            this.value = "";
-          }
-        });
-      }
-
-      ["dragenter", "dragover", "dragleave", "drop"].forEach(evt => {
-        document.documentElement.addEventListener(evt, e => e.preventDefault(), false);
-      });
-
-      document.documentElement.addEventListener("dragover", e => {
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
-        if (dz) dz.classList.add("dragover");
-      }, false);
-
-      document.documentElement.addEventListener("dragleave", e => {
-        if (!e.relatedTarget && dz) dz.classList.remove("dragover");
-      }, false);
-
-      document.documentElement.addEventListener("drop", e => {
-        if (dz) dz.classList.remove("dragover");
-        const dt = e.dataTransfer;
-        if (dt && dt.files && dt.files.length > 0) {
-          handleBayFile(dt.files[0]);
-        }
-      }, false);
-    }
-
-    function updateBayMeta(meta) {
-      bayState.meta = meta;
-      document.getElementById("bay-meta-name").textContent = meta.name;
-      document.getElementById("bay-meta-type").textContent = meta.type;
-      document.getElementById("bay-meta-dim").textContent = `${meta.width} × ${meta.height}`;
-      document.getElementById("bay-meta-notes").textContent = meta.notes;
-      const titleInput = document.getElementById("bay-scene-title");
-      if (titleInput && !titleInput.value.trim()) {
-        titleInput.value = meta.name.replace(/\.[^.]+$/, "");
-      }
-    }
-
-    async function handleBayFile(file) {
-      const ext = (file.name.split(".").pop() || "").toLowerCase();
-      const kb = (file.size / 1024).toFixed(1) + " KB";
-
-      if (ext === "cube") {
-        const text = await file.text();
-        let size = 33, rSum = 0, gSum = 0, bSum = 0, count = 0;
-        text.split(/\r?\n/).forEach(line => {
-          const t = line.trim();
-          if (t.startsWith("LUT_3D_SIZE")) size = parseInt(t.split(/\s+/)[1], 10) || 33;
-          else if (/^[0-9.\-eE]+\s+[0-9.\-eE]+\s+[0-9.\-eE]+/.test(t)) {
-            const [r, g, b] = t.split(/\s+/).map(Number);
-            rSum += r; gSum += g; bSum += b; count++;
-          }
-        });
-        bayState.customCube = {
-          name: file.name,
-          size,
-          biasR: ((count ? rSum / count : 0.5) - 0.5) * 60,
-          biasG: ((count ? gSum / count : 0.5) - 0.5) * 60,
-          biasB: ((count ? bSum / count : 0.5) - 0.5) * 60
-        };
-        const opt = document.getElementById("bay-custom-cube-opt");
-        opt.disabled = false;
-        opt.textContent = `Custom .CUBE: ${file.name} (${size}³)`;
-        document.getElementById("bay-lut-select").value = "custom-cube";
-        updateBayMeta({ name: file.name, type: `3D LUT (${size}³)`, width: size, height: size, notes: `${kb} • Active on stage` });
-        renderBayStage();
-        return;
-      }
-
-      if (["psd", "tga", "tif", "tiff", "raw", "cr2", "nef", "arw", "dng"].includes(ext)) {
-        const buffer = await file.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        let soi = -1, eoi = -1;
-        for (let i = 0; i < bytes.length - 1; i++) {
-          if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && soi === -1) soi = i;
-          else if (bytes[i] === 0xFF && bytes[i + 1] === 0xD9 && soi !== -1 && (i - soi) > 4096) {
-            eoi = i + 2;
-            break;
-          }
-        }
-        if (soi !== -1 && eoi !== -1) {
-          const url = URL.createObjectURL(new Blob([bytes.slice(soi, eoi)], { type: "image/jpeg" }));
-          loadImage(url, { name: file.name, type: `${ext.toUpperCase()} Embedded Preview`, width: 0, height: 0, notes: kb });
-          return;
-        }
-      }
-
-      const reader = new FileReader();
-      reader.onload = ev => {
-        loadImage(ev.target.result, { name: file.name, type: `${ext.toUpperCase()} Graphic`, width: 0, height: 0, notes: kb });
+    (function () {
+      const state = {
+        fileName: "My Picture",
+        img: null,
+        look: "neutral-rec709",
+        brightness: 100,
+        contrast: 100,
+        saturate: 100,
+        safeZones: false,
+        incomingForgeAI: null,
+        latestAI: null,
+        latestHandoffUrl: ""
       };
-      reader.readAsDataURL(file);
-    }
-
-    function loadImage(src, meta) {
-      const img = new Image();
-      img.onload = () => {
-        bayState.sourceImage = img;
-        meta.width = img.naturalWidth || 1280;
-        meta.height = img.naturalHeight || 720;
-        updateBayMeta(meta);
-        renderBayStage();
-      };
-      img.src = src;
-    }
-
-    function renderBayTestCard() {
-      bayState.sourceImage = null;
-      updateBayMeta({ name: "SMPTE_Master_Bars.png", type: "Synthetic Reference Canvas", width: 1280, height: 720, notes: "Ready for grading" });
-      renderBayStage();
-    }
-
-    function resetColorWheels() {
-      document.getElementById("grade-brightness").value = 100;
-      document.getElementById("grade-contrast").value = 100;
-      document.getElementById("grade-saturate").value = 100;
-      document.getElementById("grade-hue").value = 0;
-      document.getElementById("bay-lut-select").value = "none";
-      renderBayStage();
-    }
-
-    function renderBayStage() {
-      const b = document.getElementById("grade-brightness").value;
-      const c = document.getElementById("grade-contrast").value;
-      const s = document.getElementById("grade-saturate").value;
-      const h = document.getElementById("grade-hue").value;
-      const lut = document.getElementById("bay-lut-select").value;
-
-      document.getElementById("val-brightness").textContent = `${b}%`;
-      document.getElementById("val-contrast").textContent = `${c}%`;
-      document.getElementById("val-saturate").textContent = `${s}%`;
-      document.getElementById("val-hue").textContent = `${h}°`;
 
       const canvas = document.getElementById("bay-canvas");
       const ctx = canvas.getContext("2d");
 
-      const lutFilter = {
-        "none": "",
-        "neutral-rec709": "contrast(1.06) saturate(1.05)",
-        "cinematic-teal-orange": "contrast(1.16) saturate(1.22) sepia(0.14) hue-rotate(-8deg)",
-        "crisp-tech-review": "contrast(1.1) brightness(1.04) saturate(1.08)",
-        "vintage-film-grain": "contrast(0.95) sepia(0.28) saturate(0.85)",
-        "custom-cube": "contrast(1.08) saturate(1.12)"
-      }[lut] || "";
-
-      const baseFilter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) hue-rotate(${h}deg) ${lutFilter}`.trim();
-
-      if (bayState.sourceImage) {
-        canvas.width = bayState.sourceImage.naturalWidth || 1280;
-        canvas.height = bayState.sourceImage.naturalHeight || 720;
-        ctx.filter = baseFilter;
-        ctx.drawImage(bayState.sourceImage, 0, 0, canvas.width, canvas.height);
-        ctx.filter = "none";
-      } else {
-        canvas.width = 1280;
-        canvas.height = 720;
-        ctx.filter = baseFilter;
-        const bars = ["#e2e8f0", "#facc15", "#22d3ee", "#4ade80", "#e879f9", "#ef4444", "#3b82f6"];
-        const barW = canvas.width / bars.length;
-        bars.forEach((col, i) => {
-          ctx.fillStyle = col;
-          ctx.fillRect(i * barW, 0, barW + 1, canvas.height * 0.72);
-        });
-        ctx.fillStyle = "#0b0e14";
-        ctx.fillRect(0, canvas.height * 0.72, canvas.width, canvas.height * 0.28);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 28px monospace";
-        ctx.fillText("CORONA CUT v14.2.0 // DEDICATED EDIT BAY MASTER MONITOR", 48, canvas.height * 0.87);
-        ctx.filter = "none";
-      }
-
-      if (lut === "custom-cube" && bayState.customCube) {
-        const cu = bayState.customCube;
-        ctx.fillStyle = `rgba(${Math.max(0, Math.min(255, 128 + cu.biasR))}, ${Math.max(0, Math.min(255, 128 + cu.biasG))}, ${Math.max(0, Math.min(255, 128 + cu.biasB))}, 0.14)`;
+      // Draw welcoming starter canvas for kids
+      function drawWelcomeStage() {
+        ctx.fillStyle = "#0f172a";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 30px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👋 Welcome! Click 'Choose Picture' above to start!", canvas.width / 2, canvas.height / 2 - 10);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "20px system-ui, sans-serif";
+        ctx.fillText("Need help? Tap the green '❓ How to Do It' button anytime.", canvas.width / 2, canvas.height / 2 + 30);
       }
 
-      if (bayState.safeZones) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
-        ctx.lineWidth = Math.max(2, canvas.width / 420);
-        ctx.setLineDash([10, 6]);
-        ctx.strokeRect(canvas.width * 0.05, canvas.height * 0.05, canvas.width * 0.9, canvas.height * 0.9);
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.85)";
-        ctx.strokeRect(canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.8, canvas.height * 0.8);
-        ctx.restore();
+      function getFilterString() {
+        let b = state.brightness;
+        let c = state.contrast;
+        let s = state.saturate;
+        let extra = "";
+        if (state.look === "cinematic-teal-orange") { c += 12; s += 18; extra = " hue-rotate(-6deg)"; }
+        if (state.look === "crisp-tech-review") { b += 8; c += 15; s += 10; }
+        if (state.look === "vintage-film-grain") { c -= 5; s -= 15; extra = " sepia(24%)"; }
+        return `brightness(${b}%) contrast(${c}%) saturate(${s}%)${extra}`;
       }
 
-      if (bayState.crosshair) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(59, 130, 246, 0.8)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(canvas.width / 2 - 24, canvas.height / 2);
-        ctx.lineTo(canvas.width / 2 + 24, canvas.height / 2);
-        ctx.moveTo(canvas.width / 2, canvas.height / 2 - 24);
-        ctx.lineTo(canvas.width / 2, canvas.height / 2 + 24);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
-    function toggleSafeZones() { bayState.safeZones = !bayState.safeZones; renderBayStage(); }
-    function toggleCenterCrosshair() { bayState.crosshair = !bayState.crosshair; renderBayStage(); }
-
-    function exportGradedPNG() {
-      const canvas = document.getElementById("bay-canvas");
-      const base = bayState.meta.name.replace(/\.[^.]+$/, "");
-      canvas.toBlob(blob => {
-        if (!blob) return;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `${base}-editbay-master.png`;
-        a.click();
-      }, "image/png");
-    }
-
-    function buildSceneRecord() {
-      const title = document.getElementById("bay-scene-title").value.trim() || bayState.meta.name.replace(/\.[^.]+$/, "");
-      const lut = document.getElementById("bay-lut-select").value;
-      const canvas = document.getElementById("bay-canvas");
-      let thumb = null;
-      try { thumb = canvas.toDataURL("image/webp", 0.72); } catch (e) {}
-      return {
-        id: "SCN-" + Date.now().toString().slice(-5),
-        title,
-        durationSec: 30,
-        lut: (lut === "none" || lut === "custom-cube") ? "neutral-rec709" : lut,
-        pomodoros: 0,
-        graphicAsset: {
-          fileName: bayState.meta.name,
-          formatType: bayState.meta.type,
-          dimensions: `${bayState.meta.width}x${bayState.meta.height}`,
-          lutApplied: lut,
-          previewWebP: thumb
+      function renderStage() {
+        if (!state.img) {
+          drawWelcomeStage();
+          return;
         }
-      };
-    }
+        canvas.width = state.img.naturalWidth || state.img.width || 960;
+        canvas.height = state.img.naturalHeight || state.img.height || 540;
+        ctx.save();
+        ctx.filter = getFilterString();
+        ctx.drawImage(state.img, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
 
-    function saveAssetToSceneDatabase() {
-      const scenes = JSON.parse(localStorage.getItem(KEYS.scenes) || "[]");
-      const record = buildSceneRecord();
-      scenes.unshift(record);
-      localStorage.setItem(KEYS.scenes, JSON.stringify(scenes));
-      alert(`Saved "${record.title}" (${record.graphicAsset.fileName}) to Scene Database & Scene Vault.`);
-      return record;
-    }
-function createCompactWebPThumb(sourceCanvas, maxWidth = 480) {
-      const w = sourceCanvas.width || 1280;
-      const h = sourceCanvas.height || 720;
-      const scale = Math.min(1, maxWidth / w);
-      const tmp = document.createElement("canvas");
-      tmp.width = Math.max(1, Math.round(w * scale));
-      tmp.height = Math.max(1, Math.round(h * scale));
-      const tctx = tmp.getContext("2d");
-      tctx.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
-      try {
-        return tmp.toDataURL("image/webp", 0.78);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveAndSendToForge() {
-      const record = saveAssetToSceneDatabase();
-      const session = JSON.parse(localStorage.getItem(KEYS.session) || '{"principal":"Studio Editor","ou":"OU=Post-Production Editors","group":"GG-Senior-Editors"}');
-      const liveThumb = createCompactWebPThumb(document.getElementById("bay-canvas"), 480);
-      const compact = {
-        ...record,
-        graphicAsset: {
-          ...record.graphicAsset,
-          previewWebP: liveThumb || "[Stored in Scene Vault]"
+        if (state.safeZones) {
+          ctx.save();
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.004));
+          ctx.setLineDash([12, 8]);
+          const mx = canvas.width * 0.1, my = canvas.height * 0.1;
+          ctx.strokeRect(mx, my, canvas.width * 0.8, canvas.height * 0.8);
+          ctx.fillStyle = "#facc15";
+          ctx.font = `bold ${Math.max(16, Math.round(canvas.width * 0.022))}px system-ui, sans-serif`;
+          ctx.fillText("📺 Keep titles inside this yellow box so TVs & phones don't cut them off!", mx + 12, my + 28);
+          ctx.restore();
         }
-      };
-      const payload = {
-        schema: "corona-ecosystem-handoff-v14",
-        direction: "corona-cut-edit-bay -> corona-forge",
-        session,
-        scenePayload: compact,
-        returnCallbackUrl: window.location.origin + "/edit-bay"
-      };
-      localStorage.setItem(KEYS.forgeOutbox, JSON.stringify(payload));
-      window.open(`https://corona-forge.pages.dev/edit-bay?forge_scene=${encodeURIComponent(JSON.stringify(payload))}`, "_blank", "noopener");
-    }
+      }
 
-    initBayDropAndInput();
-    renderBayStage();
+      function runColorBuddy() {
+        if (!window.CoronaBridge || !CoronaBridge.SimpleAI) return;
+        const ai = CoronaBridge.SimpleAI.analyzeCutStage(canvas, { durationSec: 30 }, state.incomingForgeAI);
+        state.latestAI = ai;
+        document.getElementById("buddy-headline").textContent = "🎨 " + ai.kidHeadline;
+        document.getElementById("buddy-message").textContent = ai.kidMessage;
+        const applyBtn = document.getElementById("buddy-apply-btn");
+        applyBtn.textContent = "✨ " + ai.kidButtonLabel;
+        applyBtn.onclick = () => {
+          setActiveLook(ai.recommendedLut);
+          document.getElementById("buddy-message").textContent = "✅ Applied \"" + ai.friendlyLookName + "\"! Your picture looks awesome.";
+        };
+      }
+
+      function setActiveLook(lookKey) {
+        state.look = lookKey;
+        document.querySelectorAll(".look-card").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-look") === lookKey);
+        });
+        renderStage();
+      }
+
+      function loadImageFile(file) {
+        if (!file) return;
+        state.fileName = file.name.replace(/\.[^.]+$/, "") || "My Picture";
+        document.getElementById("file-status-text").textContent = "✅ Loaded: " + file.name;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.img = img;
+            renderStage();
+            runColorBuddy();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Prevent stray browser tab drops anywhere on page
+      ["dragover", "drop"].forEach(evt => {
+        document.documentElement.addEventListener(evt, e => e.preventDefault());
+      });
+      const dz = document.getElementById("bay-dropzone");
+      dz.addEventListener("dragover", () => dz.classList.add("dragover"));
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => {
+        dz.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+      });
+      document.getElementById("bay-file-input").addEventListener("change", function () {
+        if (this.files && this.files[0]) loadImageFile(this.files[0]);
+        this.value = "";
+      });
+
+      document.querySelectorAll(".look-card").forEach(btn => {
+        btn.addEventListener("click", () => setActiveLook(btn.getAttribute("data-look")));
+      });
+
+      // Easy Mode / Pro Mode Toggle
+      const modeBtn = document.getElementById("mode-toggle-btn");
+      modeBtn.addEventListener("click", () => {
+        const isPro = document.body.classList.toggle("pro-mode");
+        modeBtn.textContent = isPro ? "🔧 Pro Mode: ON" : "🎈 Easy Mode: ON";
+      });
+
+      // Pro Sliders
+      [["sl-bright", "brightness", "val-bright"], ["sl-contrast", "contrast", "val-contrast"], ["sl-sat", "saturate", "val-sat"]].forEach(([id, key, lbl]) => {
+        document.getElementById(id).addEventListener("input", function () {
+          state[key] = Number(this.value);
+          document.getElementById(lbl).textContent = this.value + "%";
+          renderStage();
+        });
+      });
+
+      document.getElementById("toggle-safezone-btn").addEventListener("click", function () {
+        state.safeZones = !state.safeZones;
+        this.textContent = state.safeZones ? "📺 TV & Phone Border Guide: ON" : "📺 TV & Phone Border Guide: OFF";
+        renderStage();
+      });
+
+      // Direct Save to Computer (showSaveFilePicker with instant download fallback)
+      document.getElementById("save-ssd-btn").addEventListener("click", async () => {
+        const outName = state.fileName + "-corona-cut.png";
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          if ("showSaveFilePicker" in window) {
+            try {
+              const handle = await window.showSaveFilePicker({
+                suggestedName: outName,
+                types: [{ description: "PNG Picture", accept: { "image/png": [".png"] } }]
+              });
+              const writable = await handle.createWritable();
+              await writable.write(blob);
+              await writable.close();
+              alert("✅ Saved " + outName + " straight to your folder!");
+              return;
+            } catch (e) {}
+          }
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = outName;
+          a.click();
+        }, "image/png");
+      });
+
+      // Build Handoff & Magic QR Code
+      function buildForgeHandoff(includeWebP) {
+        const ai = state.latestAI || (window.CoronaBridge ? CoronaBridge.SimpleAI.analyzeCutStage(canvas, { durationSec: 30 }, state.incomingForgeAI) : null);
+        const thumb = includeWebP && window.CoronaBridge ? CoronaBridge.packWebPThumb(canvas, 480, 0.78) : null;
+        return {
+          direction: "corona-cut -> corona-forge",
+          scenePayload: {
+            id: "SCN-" + Date.now().toString().slice(-5),
+            title: state.fileName,
+            durationSec: 30,
+            lut: state.look,
+            graphicAsset: {
+              fileName: state.fileName + ".png",
+              dimensions: `${canvas.width}x${canvas.height}`,
+              lutApplied: state.look,
+              previewWebP: thumb || "[QR Compact Mode]"
+            }
+          },
+          aiContext: ai
+        };
+      }
+
+      document.getElementById("show-qr-btn").addEventListener("click", () => {
+        if (!window.CoronaBridge) return;
+        const compactPacket = buildForgeHandoff(false);
+        const qrUrl = CoronaBridge.buildHandoffUrl("https://corona-forge.pages.dev/edit-bay", "forge", compactPacket, false);
+        state.latestHandoffUrl = qrUrl;
+        try {
+          CoronaBridge.renderQR(document.getElementById("qr-canvas"), qrUrl, { scale: 5 });
+        } catch (err) {
+          alert("Tip: Shorten your file name slightly so it fits inside a small QR code!");
+        }
+        document.getElementById("qr-modal").classList.add("open");
+      });
+
+      document.getElementById("copy-link-btn").addEventListener("click", async () => {
+        if (state.latestHandoffUrl) {
+          await navigator.clipboard.writeText(state.latestHandoffUrl);
+          alert("✅ Magic Link copied! Paste it on your phone or second computer.");
+        }
+      });
+      document.getElementById("close-qr-btn").addEventListener("click", () => {
+        document.getElementById("qr-modal").classList.remove("open");
+      });
+
+      document.getElementById("send-forge-btn").addEventListener("click", () => {
+        const fullPacket = buildForgeHandoff(true);
+        const url = window.CoronaBridge
+          ? CoronaBridge.buildHandoffUrl("https://corona-forge.pages.dev/edit-bay", "forge_scene", fullPacket, true)
+          : `https://corona-forge.pages.dev/edit-bay?forge_scene=${encodeURIComponent(JSON.stringify(fullPacket))}`;
+        window.open(url, "_blank", "noopener");
+      });
+
+      // Scan QR image exported from Corona Forge
+      document.getElementById("scan-qr-btn").addEventListener("click", () => {
+        document.getElementById("qr-file-input").click();
+      });
+      document.getElementById("qr-file-input").addEventListener("change", function () {
+        const file = this.files && this.files[0];
+        if (!file || !window.CoronaBridge) return;
+        const img = new Image();
+        img.onload = async () => {
+          const raw = await CoronaBridge.scanQRFromSource(img);
+          if (raw) {
+            const hashPart = raw.split("#")[1] || raw.split("?")[1] || "";
+            const params = new URLSearchParams(hashPart);
+            const encoded = params.get("cut") || params.get("forge") || params.get("forge_scene");
+            const decoded = CoronaBridge.decodePayload(encoded);
+            if (decoded && decoded.aiContext) {
+              state.incomingForgeAI = decoded.aiContext;
+              runColorBuddy();
+              alert("🎉 Magic QR Code read! Color & Look Buddy adapted to Corona Forge.");
+            }
+          } else {
+            alert("No QR code spotted in that picture—try a clearer screenshot!");
+          }
+        };
+        img.src = URL.createObjectURL(file);
+        this.value = "";
+      });
+
+      // Boot: Check for incoming Corona Forge handoff & mount Grade-4 "How to Do It" Guide
+      if (window.CoronaBridge) {
+        const incoming = CoronaBridge.consumeHandoff(["cut", "forge", "forge_scene"]);
+        if (incoming && incoming.data && incoming.data.aiContext) {
+          state.incomingForgeAI = incoming.data.aiContext;
+        }
+        CoronaBridge.mountHowToGuide({
+          appTitle: "Corona Cut (Picture & Look Studio)",
+          steps: [
+            { emoji: "1️⃣", title: "Pick a Picture", text: "Click 'Choose Picture from Computer' or drag any photo onto the big dark screen.", targetSelector: "#pick-file-btn" },
+            { emoji: "2️⃣", title: "Pick a Cool Movie Look", text: "Tap 'Try Recommended Look' on the Color & Look Buddy card to make your colors pop!", targetSelector: "#ai-buddy-card" },
+            { emoji: "3️⃣", title: "Save or Send to Video Maker", text: "Click 'Save Picture to My Computer' or 'Send to Video Maker' to put it in your movie!", targetSelector: "#step3-panel" }
+          ]
+        });
+      }
+
+      drawWelcomeStage();
+    })();
   </script>
-    </body>
+</body>
 </html>
