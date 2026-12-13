@@ -3,6 +3,11 @@
 All notable changes to **Corona Cut** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.0.0-wip] - 2026-12-12
+### Added
+- **Shared Ecosystem Bridge (`corona-bridge.js` — `corona-ecosystem-handoff-v15-ai`):** Added Unicode-safe Base64URL encoding/decoding, `SimpleAI` co-adaptive helpers (`analyzeCutStage`, `analyzeForgeTimeline`, `explainForKids`), `mountHowToGuide` 3-step spotlight helper, `mountInstallButton` with `enableInstall` opt-out, `buildHandoffUrl`, `consumeHandoff`, `packWebPThumb`, `renderQR`, and `scanQRFromSource`.
+- **Kid & Easy Mode / Pro Mode & 3-Step Guides:** Added Grade-4-friendly easy mode views, 3-step guide helpers (`#easy-cut-steps` and `mountHowToGuide`), and role-activation guidance across Edit Bay (`edit-bay.html`), Home (`index.html`), Studio AD (`studio-ad.html`), and Scene Vault (`scene-vault.html`).
+
 ## [14.2.0] - 2026-12-09
 ### Added
 - **Dedicated Edit Bay & Mastering Stage (`edit-bay.html`):** Created an isolated post-production mastering page (`https://corona-cut.pages.dev/edit-bay`) featuring a full-width broadcast reference monitor, live exposure/contrast/saturation/hue grading sliders, custom `.cube` 3D LUT loading, 16:9 safe-zone and center crosshair overlays, master PNG export, and one-click **Save & Send to Corona Forge →** handoffs.
