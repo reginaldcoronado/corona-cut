@@ -262,6 +262,7 @@
    <a href="./scene-vault.html">Scene Vault</a>
       <a href="https://corona-forge.pages.dev" target="_blank" rel="noopener" class="forge-link">Open Corona Forge NLE ↗</a>
     </nav>
+<script src="./corona-bridge.js"></script>
   </header>
 
   <main class="container">
@@ -1167,5 +1168,17 @@
     updateTimerDisplay();
     renderAll();
   </script>
+<script>
+  if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
+    CoronaBridge.mountHowToGuide({
+      appTitle: "Corona Cut (Command & Graphics Studio)",
+      steps: [
+        { emoji: "1️⃣", title: "Drop or Pick a Picture", text: "Load any photo, drawing, SVG, or LUT file onto the graphics stage.", targetSelector: "#easy-cut-steps" },
+        { emoji: "2️⃣", title: "Attach to a Scene", text: "Turn your graphic into a scene card or open Edit Bay for deeper look polish.", targetSelector: ".card-panel" },
+        { emoji: "3️⃣", title: "Send to Corona Forge", text: "Hand off your scene straight into Corona Forge to build your movie timeline.", targetSelector: ".nav-links" }
+      ]
+    });
+  }
+</script>
 </body>
 </html>
