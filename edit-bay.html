@@ -702,7 +702,63 @@
       );
     }
 
-    /* 7. BOOT: MOUNT 3-STEP HOW-TO BAR + CHECK INCOMING BRIDGE HANDOFF */
+// Corona Cut v15.0.0 — Direct Save (showSaveFilePicker) + Wake Lock & Battery Guard
+async function saveCanvasMasterWithGuard(canvasEl, suggestedName = "coronacut-master.png") {
+  if (!canvasEl) return;
+  let wakeLock = null;
+  let batteryTimer = null;
+
+  try {
+    if ("wakeLock" in navigator && navigator.wakeLock?.request) {
+      wakeLock = await navigator.wakeLock.request("screen");
+    }
+  } catch (_) {
+    // Wake lock optional if browser blocks or battery saver is active
+  }
+
+  try {
+    if ("getBattery" in navigator) {
+      const bat = await navigator.getBattery();
+      const checkBattery = () => {
+        const pct = Math.round((bat.level || 1) * 100);
+        if (!bat.charging && pct <= 10) {
+          console.warn("[Corona Cut Guard] Critical battery at 10% during export.");
+        } else if (!bat.charging && pct <= 30) {
+          console.info(`[Corona Cut Guard] Battery at ${pct}% — plug in charger for long renders.`);
+        }
+      };
+      checkBattery();
+      batteryTimer = setInterval(checkBattery, 15000);
+    }
+
+    const blob = await new Promise((resolve) => canvasEl.toBlob(resolve, "image/png"));
+    if (!blob) return;
+
+    if ("showSaveFilePicker" in window) {
+      const handle = await window.showSaveFilePicker({
+        suggestedName,
+        types: [{ description: "PNG Image", accept: { "image/png": [".png"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = suggestedName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  } finally {
+    if (batteryTimer) clearInterval(batteryTimer);
+    if (wakeLock && wakeLock.release) {
+      try { await wakeLock.release(); } catch (_) {}
+    }
+  }
+}    
+
+/* 7. BOOT: MOUNT 3-STEP HOW-TO BAR + CHECK INCOMING BRIDGE HANDOFF */
     (function bootEasyEditBay() {
       const savedMode = localStorage.getItem("coronacut_easy_mode_v15") || "easy";
       setStudioMode(savedMode);
