@@ -175,13 +175,13 @@
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-secondary btn-sm" onclick="document.getElementById('vault-import').click()">Import Cut / Receipt JSON</button>
+          <button id="scn-code" class="btn-secondary btn-sm" onclick="document.getElementById('vault-import').click()">Import Cut / Receipt JSON</button>
           <button class="btn-secondary btn-sm" onclick="exportVaultBundle()">Export Full Vault JSON</button>
           <input type="file" id="vault-import" accept=".json,.edl" style="display:none" onchange="importVaultFile(event)" />
         </div>
       </div>
 
-      <div id="gfx-vault-grid" class="vault-grid"></div>
+      <div id="gfx-vault-grid" class="vault-grid" data-scene-list="true"></div>
     </section>
 
     <!-- SECTION 2: CALIBRATED LUT PRESET REPOSITORY -->
@@ -389,6 +389,67 @@
           { emoji: "3️⃣", title: "Reuse or Send to Video Maker", text: "Pick any saved scene from the list on the left whenever you need it!", targetSelector: "#scene-list" }
         ]
       });
+    }
+  })();
+</script>
+<script>
+  (function initSceneVaultEasyMode() {
+    const savedMode = localStorage.getItem("coronacut_easy_mode_v15") || "easy";
+    document.body.classList.toggle("pro-mode", savedMode === "pro");
+
+    if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
+      CoronaBridge.mountHowToGuide({
+        appTitle: "Scene Vault (Saved Scenes & Looks)",
+        steps: [
+          {
+            emoji: "1️⃣",
+            title: "Import or Pick a Scene Preset",
+            text: "Click 'Import Cut / Receipt JSON' to load a scene manifest or cut sheet into your vault.",
+            targetSelector: "#scn-code"
+          },
+          {
+            emoji: "2️⃣",
+            title: "Save or Export Your Vault",
+            text: "Click 'Export Full Vault JSON' to keep a safe backup copy of your scenes and looks.",
+            targetSelector: ".btn-secondary"
+          },
+          {
+            emoji: "3️⃣",
+            title: "Preview or Send to Video Maker",
+            text: "Pick any saved card in your vault and click 'Open in Forge →' or 'Download WebP'.",
+            targetSelector: "#gfx-vault-grid"
+          }
+        ]
+      });
+
+      document.addEventListener("click", function (ev) {
+        const btn = ev.target.closest("button");
+        if (!btn || !/show me/i.test(btn.textContent || "")) return;
+
+        const selectors = ["#scn-code", ".btn-secondary", "#gfx-vault-grid", ".vault-grid", "main"];
+        let targetEl = null;
+        for (const sel of selectors) {
+          const found = document.querySelector(sel);
+          if (found) { targetEl = found; break; }
+        }
+
+        const closeBtn = Array.from(document.querySelectorAll("button")).find(
+          b => /close|got it/i.test((b.textContent || "").trim())
+        );
+        if (closeBtn) closeBtn.click();
+
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          const prevOutline = targetEl.style.outline;
+          const prevOffset = targetEl.style.outlineOffset;
+          targetEl.style.outline = "3px solid #10b981";
+          targetEl.style.outlineOffset = "4px";
+          setTimeout(() => {
+            targetEl.style.outline = prevOutline;
+            targetEl.style.outlineOffset = prevOffset;
+          }, 2200);
+        }
+      }, true);
     }
   })();
 </script>
