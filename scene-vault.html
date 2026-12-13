@@ -176,7 +176,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button id="scn-code" class="btn-secondary btn-sm" onclick="document.getElementById('vault-import').click()">Import Cut / Receipt JSON</button>
-          <button class="btn-secondary btn-sm" onclick="exportVaultBundle()">Export Full Vault JSON</button>
+          <button id="export-vault-btn" class="btn-secondary btn-sm" onclick="exportVaultBundle()">Export Full Vault JSON</button>
           <input type="file" id="vault-import" accept=".json,.edl" style="display:none" onchange="importVaultFile(event)" />
         </div>
       </div>
@@ -397,40 +397,61 @@
     const savedMode = localStorage.getItem("coronacut_easy_mode_v15") || "easy";
     document.body.classList.toggle("pro-mode", savedMode === "pro");
 
+    const vaultSteps = [
+      {
+        emoji: "1️⃣",
+        title: "Import or Pick a Scene Preset",
+        text: "Click 'Import Cut / Receipt JSON' to load a scene manifest or cut sheet into your vault.",
+        targetSelector: "#scn-code"
+      },
+      {
+        emoji: "2️⃣",
+        title: "Save or Export Your Vault",
+        text: "Click 'Export Full Vault JSON' to keep a safe backup copy of your scenes and looks.",
+        targetSelector: "#export-vault-btn"
+      },
+      {
+        emoji: "3️⃣",
+        title: "Preview or Send to Video Maker",
+        text: "Pick any saved card in your vault and click 'Open in Forge →' or 'Download WebP'.",
+        targetSelector: "#gfx-vault-grid"
+      }
+    ];
+
     if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
       CoronaBridge.mountHowToGuide({
         appTitle: "Scene Vault (Saved Scenes & Looks)",
-        steps: [
-          {
-            emoji: "1️⃣",
-            title: "Import or Pick a Scene Preset",
-            text: "Click 'Import Cut / Receipt JSON' to load a scene manifest or cut sheet into your vault.",
-            targetSelector: "#scn-code"
-          },
-          {
-            emoji: "2️⃣",
-            title: "Save or Export Your Vault",
-            text: "Click 'Export Full Vault JSON' to keep a safe backup copy of your scenes and looks.",
-            targetSelector: ".btn-secondary"
-          },
-          {
-            emoji: "3️⃣",
-            title: "Preview or Send to Video Maker",
-            text: "Pick any saved card in your vault and click 'Open in Forge →' or 'Download WebP'.",
-            targetSelector: "#gfx-vault-grid"
-          }
-        ]
+        steps: vaultSteps
       });
 
       document.addEventListener("click", function (ev) {
         const btn = ev.target.closest("button");
         if (!btn || !/show me/i.test(btn.textContent || "")) return;
 
-        const selectors = ["#scn-code", ".btn-secondary", "#gfx-vault-grid", ".vault-grid", "main"];
+        // Match which "Show Me" button was clicked (0 = Step 1, 1 = Step 2, 2 = Step 3)
+        const allShowMeBtns = Array.from(document.querySelectorAll("button")).filter(
+          b => /show me/i.test(b.textContent || "")
+        );
+        const stepIdx = Math.max(0, allShowMeBtns.indexOf(btn));
+        const chosenStep = vaultSteps[stepIdx] || vaultSteps[0];
+
+        const fallbackSelectors = [
+          chosenStep.targetSelector,
+          "#scn-code",
+          "#export-vault-btn",
+          "#gfx-vault-grid",
+          ".vault-grid",
+          "main"
+        ];
+
         let targetEl = null;
-        for (const sel of selectors) {
+        for (const sel of fallbackSelectors) {
+          if (!sel) continue;
           const found = document.querySelector(sel);
-          if (found) { targetEl = found; break; }
+          if (found) {
+            targetEl = found;
+            break;
+          }
         }
 
         const closeBtn = Array.from(document.querySelectorAll("button")).find(
