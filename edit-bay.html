@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v15.0.0 — Easy Picture &amp; Movie Look Studio</title>
+  <title>CORONA CUT v15.0.0 – Easy Picture &amp; Movie Look Studio</title>
   <script src="./corona-bridge.js"></script>
   <style>
     :root {
@@ -20,482 +20,712 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; background: var(--bg); color: var(--text);
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
     header {
-      background: #090d16; border-bottom: 2px solid var(--border);
-      padding: 14px 20px; display: flex; flex-wrap: wrap;
-      align-items: center; justify-content: space-between; gap: 12px;
+      background: #090d16;
+      border-bottom: 2px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
-    .badge {
-      background: #1d4ed8; color: #fff; font-size: 12px; font-weight: 800;
-      padding: 4px 10px; border-radius: 999px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .nav-links a, .pill-btn {
-      text-decoration: none; color: var(--text); background: var(--card);
-      border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.4px;
     }
-    .nav-links a.active { background: #2563eb; border-color: #60a5fa; }
-    .pill-btn.howto { background: linear-gradient(135deg, #2563eb, #10b981); border-color: #fff; }
-    .pill-btn.mode { background: #312e81; border-color: #818cf8; }
-
-    .container {
-      max-width: 1280px; margin: 0 auto; padding: 18px;
-      display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px;
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
     }
-    @media (max-width: 920px) { .container { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--panel); border: 2px solid var(--border);
-      border-radius: 16px; padding: 18px;
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .step-title {
-      display: flex; align-items: center; gap: 10px;
-      margin: 0 0 12px 0; font-size: 18px; color: #7dd3fc;
-    }
-    .step-num {
-      background: #2563eb; color: #fff; width: 30px; height: 30px;
-      border-radius: 50%; display: inline-flex; align-items: center;
-      justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
-    }
-
-    .dropzone {
-      border: 3px dashed #38bdf8; border-radius: 14px; background: #0f172a;
-      padding: 14px; text-align: center; transition: 0.15s ease;
-    }
-    .dropzone.dragover { background: #1e3a8a; border-color: #facc15; }
-    canvas#bay-canvas {
-      max-width: 100%; max-height: 410px; border-radius: 10px;
-      background: #020617; display: block; margin: 10px auto;
+    .nav-bar a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--panel);
       border: 1px solid var(--border);
     }
-
-    .big-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 16px; border-radius: 12px; border: none; font-size: 15px;
-      font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
+    .nav-bar a.active, .nav-bar a:hover {
+      color: #fff;
+      border-color: var(--accent);
+      background: #172554;
     }
-    .big-btn:hover { transform: translateY(-1px); }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-green { background: #10b981; color: #052e16; }
-    .btn-amber { background: #f59e0b; color: #1f1300; }
-    .btn-purple { background: #9333ea; color: #fff; }
-    .btn-dark { background: #334155; color: #fff; }
-
+    .mode-switch {
+      display: inline-flex;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--muted);
+      background: transparent;
+    }
+    .mode-btn.active {
+      background: var(--green);
+      color: #052e22;
+    }
+    .mode-btn.pro.active {
+      background: var(--purple);
+      color: #fff;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 18px auto 40px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .step-badge-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .step-badge-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .step-badge-card.done {
+      border-color: var(--green);
+    }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .step-badge-card.done .step-num {
+      background: var(--green);
+      color: #052e22;
+    }
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dropzone {
+      border: 3px dashed #3b82f6;
+      background: rgba(30, 58, 138, 0.18);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+    }
+    .canvas-stage {
+      background: #050811;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 290px;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #03060c;
+    }
     .buddy-box {
-      background: linear-gradient(135deg, #172554, #1e1b4b);
-      border: 2px solid #60a5fa; border-radius: 14px; padding: 14px;
-      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.14));
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .buddy-box h3 { margin: 0 0 6px 0; font-size: 17px; color: #93c5fd; }
-    .buddy-box p { margin: 0 0 10px 0; font-size: 15px; color: #f1f5f9; }
-
+    .buddy-box h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #7dd3fc;
+    }
+    .buddy-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
     .look-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
     .look-card {
-      background: var(--card); border: 2px solid var(--border); border-radius: 12px;
-      padding: 11px; text-align: left; color: var(--text); cursor: pointer;
-      font-size: 14px; font-weight: 700;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .look-card.active { border-color: #38bdf8; background: #0c4a6e; }
-
-    .pro-only { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
-    body.pro-mode .pro-only { display: block; }
-    .slider-row { margin-bottom: 10px; }
-    .slider-row label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
-    .slider-row input[type="range"] { width: 100%; }
-
-    .action-stack { display: flex; flex-direction: column; gap: 10px; }
-    .qr-modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 9990;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+    .look-card small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.8rem;
     }
-    .qr-modal.open { display: flex; }
-    .qr-card {
-      background: #111827; border: 2px solid #38bdf8; border-radius: 16px;
-      padding: 20px; max-width: 420px; width: 100%; text-align: center;
+    .look-card.active {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.18);
     }
-    .qr-card canvas { border-radius: 12px; margin: 10px auto; display: block; max-width: 100%; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-green { background: var(--green); color: #052e22; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-amber { background: var(--amber); color: #1f1300; }
+    .btn-soft {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .pro-only {
+      display: none;
+    }
+    body.pro-mode .pro-only {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pro-drawer {
+      background: #0f172a;
+      border: 2px dashed var(--purple);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>🎞️ CORONA CUT</h1>
-      <span class="badge">v15.0.0 Easy Studio</span>
+      <span class="pill">v15.0.0 • Easy Edit Bay</span>
     </div>
-    <nav class="nav-links">
-      <a href="./index.html">Cut Command</a>
-      <a href="./edit-bay.html" class="active">Edit Bay</a>
-      <a href="./studio-ad.html">Studio AD</a>
-      <a href="./scene-vault.html">Scene Vault</a>
-      <button type="button" class="pill-btn howto" data-howto-trigger>❓ How to Do It</button>
-      <button type="button" class="pill-btn mode" id="mode-toggle-btn">🎈 Easy Mode: ON</button>
+
+    <nav class="nav-bar">
+      <a href="./index.html">🏠 Cut Home</a>
+      <a href="./edit-bay.html" class="active">🎨 Easy Edit Bay</a>
+      <a href="./scene-vault.html">🗂️ Saved Pictures</a>
+      <a href="./studio-ad.html" class="pro-only" style="display:none;" id="pro-nav-ad">🔐 Studio AD</a>
     </nav>
+
+    <div class="mode-switch" role="group" aria-label="Difficulty Mode">
+      <button type="button" class="mode-btn active" id="btn-easy-mode" onclick="setStudioMode('easy')">🎈 Kid &amp; Easy Mode</button>
+      <button type="button" class="mode-btn pro" id="btn-pro-mode" onclick="setStudioMode('pro')">🔧 Pro Mode</button>
+    </div>
   </header>
 
   <main class="container">
-    <!-- STEP 1: PICTURE STAGE -->
-    <section class="panel" id="step1-panel">
-      <h2 class="step-title"><span class="step-num">1</span> Pick a Picture or Graphic</h2>
-      <div class="dropzone" id="bay-dropzone">
-        <label for="bay-file-input" class="big-btn btn-blue" id="pick-file-btn">📂 Choose Picture from Computer</label>
-        <input type="file" id="bay-file-input" accept="image/*,.svg,.psd,.raw,.cr2,.nef,.dng" style="display:none;" />
-        <p style="margin:8px 0 4px 0;font-size:14px;color:var(--muted);" id="file-status-text">
-          Or drag and drop any picture right into this box!
-        </p>
-        <canvas id="bay-canvas" width="960" height="540"></canvas>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;">
-          <button type="button" class="big-btn btn-dark" id="toggle-safezone-btn">📺 TV &amp; Phone Border Guide: OFF</button>
-          <button type="button" class="big-btn btn-dark" id="scan-qr-btn">📷 Scan QR from Video Maker</button>
-          <input type="file" id="qr-file-input" accept="image/*" style="display:none;" />
+    <!-- UNIVERSAL 3-STEP HOW-TO BAR MOUNTED BY corona-bridge.js -->
+    <div id="howto-bar-slot"></div>
+
+    <!-- FRIENDLY 3-STEP PROGRESS RIBBON -->
+    <section class="step-ribbon" aria-label="3 Easy Steps">
+      <div class="step-badge-card" id="card-step-1" onclick="document.getElementById('file-picker').click()">
+        <div class="step-num">1</div>
+        <div>
+          <strong>Pick a Picture</strong>
+          <div style="font-size:0.84rem;color:var(--muted);">Drop a photo or click to choose one</div>
+        </div>
+      </div>
+
+      <div class="step-badge-card" id="card-step-2" onclick="document.getElementById('look-grid').scrollIntoView({behavior:'smooth'})">
+        <div class="step-num">2</div>
+        <div>
+          <strong>Pick a Cool Movie Look</strong>
+          <div style="font-size:0.84rem;color:var(--muted);">1 tap changes colors &amp; mood</div>
+        </div>
+      </div>
+
+      <div class="step-badge-card" id="card-step-3" onclick="sendToVideoMaker()">
+        <div class="step-num">3</div>
+        <div>
+          <strong>Save or Send to Video Maker</strong>
+          <div style="font-size:0.84rem;color:var(--muted);">Download PNG or open in Corona Forge</div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2 & 3: AI BUDDY + SAVE / SEND -->
-    <div style="display:flex;flex-direction:column;gap:18px;">
-      <section class="panel" id="step2-panel">
-        <h2 class="step-title"><span class="step-num">2</span> Pick a Cool Movie Look</h2>
+    <!-- MAIN 2-COLUMN WORKSPACE (CLEAN & UNCLUTTERED) -->
+    <section class="studio-grid">
+      <!-- LEFT: PICTURE STAGE -->
+      <div class="panel">
+        <h2>
+          <span>🖼️ Step 1: Your Picture Stage</span>
+          <button type="button" class="mode-btn" style="border:1px solid var(--border);color:var(--text);" onclick="loadSamplePicture()">✨ Try Sample Picture</button>
+        </h2>
 
-        <!-- Co-Adaptive Simple AI Card -->
-        <div class="buddy-box" id="ai-buddy-card">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file-picker').click()">
+          <div style="font-size:1.05rem;font-weight:900;">📂 Click Here to Pick a Picture (or Drag &amp; Drop)</div>
+          <div id="file-status-text" style="font-size:0.86rem;color:var(--muted);margin-top:4px;">Supports photos, drawings, PNG, JPG, WebP, or SVG</div>
+          <input type="file" id="file-picker" accept="image/*,.svg" style="display:none;" />
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="bay-canvas" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <!-- RIGHT: COLOR BUDDY + 1-TAP LOOKS + SAVE/SEND -->
+      <div class="panel">
+        <!-- AI COLOR & LOOK BUDDY -->
+        <div class="buddy-box">
           <h3 id="buddy-headline">🎨 Color &amp; Look Buddy</h3>
-          <p id="buddy-message">Load a picture on the left, and I'll help you pick the best movie colors!</p>
-          <button type="button" class="big-btn btn-amber" id="buddy-apply-btn">✨ Try Recommended Look</button>
+          <p id="buddy-message">Pick a picture first! I will look at the light and suggest a cool movie look for you.</p>
+          <button type="button" class="big-btn btn-blue" id="buddy-apply-btn" onclick="loadSamplePicture()">✨ Load a Sample Picture to Start</button>
         </div>
 
+        <h2>🎨 Step 2: Pick a Cool Movie Look</h2>
         <div class="look-grid" id="look-grid">
-          <button type="button" class="look-card active" data-look="neutral-rec709">🌿 Natural &amp; True Colors</button>
-          <button type="button" class="look-card" data-look="cinematic-teal-orange">🎬 Cool Action Movie Colors</button>
-          <button type="button" class="look-card" data-look="crisp-tech-review">☀️ Super Bright &amp; Sharp</button>
-          <button type="button" class="look-card" data-look="vintage-film-grain">🎞️ Warm Retro Story Look</button>
+          <button type="button" class="look-card active" data-look="original" onclick="setActiveLook('original')">
+            <span>🌤️ Natural &amp; Clean</span>
+            <small>True colors just like your camera saw</small>
+          </button>
+          <button type="button" class="look-card" data-look="cinematic" onclick="setActiveLook('cinematic')">
+            <span>🎬 Hollywood Movie</span>
+            <small>Warm faces &amp; cool cinematic shadows</small>
+          </button>
+          <button type="button" class="look-card" data-look="crisp" onclick="setActiveLook('crisp')">
+            <span>⚡ Bright &amp; Pop</span>
+            <small>Super sharp &amp; colorful for YouTube</small>
+          </button>
+          <button type="button" class="look-card" data-look="vintage" onclick="setActiveLook('vintage')">
+            <span>🎞️ Retro Gold Film</span>
+            <small>Cozy throwback movie glow</small>
+          </button>
         </div>
 
-        <!-- Pro Mode Sliders (Hidden in Grade-4 Easy Mode) -->
-        <div class="pro-only" id="pro-controls">
-          <strong style="display:block;margin-bottom:8px;color:#38bdf8;">🔧 Pro Color Sliders</strong>
-          <div class="slider-row">
-            <label><span>Brightness (Exposure)</span><span id="val-bright">100%</span></label>
-            <input type="range" id="sl-bright" min="50" max="160" value="100" />
-          </div>
-          <div class="slider-row">
-            <label><span>Pop (Contrast)</span><span id="val-contrast">100%</span></label>
-            <input type="range" id="sl-contrast" min="50" max="160" value="100" />
-          </div>
-          <div class="slider-row">
-            <label><span>Color Richness (Saturation)</span><span id="val-sat">100%</span></label>
-            <input type="range" id="sl-sat" min="0" max="180" value="100" />
-          </div>
-        </div>
-      </section>
+        <h2>🚀 Step 3: Save or Send</h2>
+        <button type="button" class="big-btn btn-green" onclick="downloadFinishedPicture()">💾 Save My Finished Picture (PNG)</button>
+        <button type="button" class="big-btn btn-amber" onclick="sendToVideoMaker()">🎬 Send to Corona Forge Video Maker →</button>
 
-      <section class="panel" id="step3-panel">
-        <h2 class="step-title"><span class="step-num">3</span> Save or Send to Video Maker</h2>
-        <div class="action-stack">
-          <button type="button" class="big-btn btn-green" id="save-ssd-btn">💾 Save Picture to My Computer</button>
-          <button type="button" class="big-btn btn-purple" id="show-qr-btn">📱 Make Magic QR Code (Phone / Other App)</button>
-          <button type="button" class="big-btn btn-blue" id="send-forge-btn">🚀 Send to Video Maker (Corona Forge) →</button>
+        <!-- PRO MODE DRAWER (HIDDEN BY DEFAULT SO EASY MODE STAYS FRIENDLY) -->
+        <div class="pro-only pro-drawer" id="pro-drawer">
+          <strong style="color:#d8b4fe;">🔧 Pro Studio Controls (Optional)</strong>
+          <div class="slider-row">
+            <label for="sl-brightness">Brightness</label>
+            <input type="range" id="sl-brightness" min="60" max="150" value="100" oninput="updateProSliders()" />
+            <span id="val-brightness">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-contrast">Contrast</label>
+            <input type="range" id="sl-contrast" min="60" max="160" value="100" oninput="updateProSliders()" />
+            <span id="val-contrast">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-saturate">Color Pop</label>
+            <input type="range" id="sl-saturate" min="0" max="180" value="100" oninput="updateProSliders()" />
+            <span id="val-saturate">100%</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:700;cursor:pointer;">
+            <input type="checkbox" id="chk-safe-zone" onchange="renderStage()" />
+            Show 16:9 TV &amp; Phone Safe-Zone Box
+          </label>
+          <button type="button" class="big-btn btn-soft" onclick="resetProSliders()">↺ Reset Sliders</button>
+
+          <div class="qr-box" id="qr-box-wrap">
+            <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">📲 Magic QR Code for Phone / Tablet</div>
+            <div id="qr-target"></div>
+          </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Magic QR Modal -->
-  <div class="qr-modal" id="qr-modal">
-    <div class="qr-card">
-      <h3 style="margin:0 0 6px 0;color:#7dd3fc;">📱 Magic Scene QR Code</h3>
-      <p style="margin:0 0 8px 0;font-size:14px;color:#cbd5e1;">Scan this with your phone camera or Corona Forge to copy your look and story notes!</p>
-      <canvas id="qr-canvas"></canvas>
-      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
-        <button type="button" class="big-btn btn-blue" id="copy-link-btn">📋 Copy Magic Link</button>
-        <button type="button" class="big-btn btn-dark" id="close-qr-btn">✕ Close</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    (function () {
-      const state = {
-        fileName: "My Picture",
-        img: null,
-        look: "neutral-rec709",
-        brightness: 100,
-        contrast: 100,
-        saturate: 100,
-        safeZones: false,
-        incomingForgeAI: null,
-        latestAI: null,
-        latestHandoffUrl: ""
+    const canvas = document.getElementById("bay-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const state = {
+      img: null,
+      fileName: "My_Movie_Picture",
+      look: "original",
+      brightness: 100,
+      contrast: 100,
+      saturate: 100,
+      latestAI: null,
+      incomingForgeAI: null
+    };
+
+    /* 1. KID & EASY MODE VS PRO MODE TOGGLE */
+    function setStudioMode(mode) {
+      const isPro = mode === "pro";
+      document.body.classList.toggle("pro-mode", isPro);
+      document.getElementById("btn-easy-mode").classList.toggle("active", !isPro);
+      document.getElementById("btn-pro-mode").classList.toggle("active", isPro);
+      const adLink = document.getElementById("pro-nav-ad");
+      if (adLink) adLink.style.display = isPro ? "inline-block" : "none";
+      localStorage.setItem("coronacut_easy_mode_v15", mode);
+      if (isPro) refreshMagicQR();
+    }
+
+    /* 2. SAMPLE PICTURE GENERATOR (ZERO-FRICTION DAY 1 START) */
+    function loadSamplePicture() {
+      const off = document.createElement("canvas");
+      off.width = 1280;
+      off.height = 720;
+      const octx = off.getContext("2d");
+
+      const grad = octx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, "#1e3a8a");
+      grad.addColorStop(0.55, "#0f766e");
+      grad.addColorStop(1, "#f59e0b");
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, 1280, 720);
+
+      octx.fillStyle = "rgba(255,255,255,0.16)";
+      octx.beginPath();
+      octx.arc(960, 210, 130, 0, Math.PI * 2);
+      octx.fill();
+
+      octx.fillStyle = "#ffffff";
+      octx.font = "900 62px system-ui, sans-serif";
+      octx.fillText("MY AWESOME SCENE #1", 90, 340);
+      octx.font = "700 30px system-ui, sans-serif";
+      octx.fillStyle = "#e0f2fe";
+      octx.fillText("Tap any Movie Look on the right to see the colors change!", 92, 405);
+
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.fileName = "Sample_Movie_Scene";
+        document.getElementById("file-status-text").textContent = "✅ Sample Picture Ready! Now tap Step 2 on the right.";
+        document.getElementById("card-step-1").classList.add("done");
+        renderStage();
+        runColorBuddy();
       };
+      img.src = off.toDataURL("image/png");
+    }
 
-      const canvas = document.getElementById("bay-canvas");
-      const ctx = canvas.getContext("2d");
-
-      // Draw welcoming starter canvas for kids
-      function drawWelcomeStage() {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 30px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("👋 Welcome! Click 'Choose Picture' above to start!", canvas.width / 2, canvas.height / 2 - 10);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "20px system-ui, sans-serif";
-        ctx.fillText("Need help? Tap the green '❓ How to Do It' button anytime.", canvas.width / 2, canvas.height / 2 + 30);
-      }
-
-      function getFilterString() {
-        let b = state.brightness;
-        let c = state.contrast;
-        let s = state.saturate;
-        let extra = "";
-        if (state.look === "cinematic-teal-orange") { c += 12; s += 18; extra = " hue-rotate(-6deg)"; }
-        if (state.look === "crisp-tech-review") { b += 8; c += 15; s += 10; }
-        if (state.look === "vintage-film-grain") { c -= 5; s -= 15; extra = " sepia(24%)"; }
-        return `brightness(${b}%) contrast(${c}%) saturate(${s}%)${extra}`;
-      }
-
-      function renderStage() {
-        if (!state.img) {
-          drawWelcomeStage();
-          return;
-        }
-        canvas.width = state.img.naturalWidth || state.img.width || 960;
-        canvas.height = state.img.naturalHeight || state.img.height || 540;
-        ctx.save();
-        ctx.filter = getFilterString();
-        ctx.drawImage(state.img, 0, 0, canvas.width, canvas.height);
-        ctx.restore();
-
-        if (state.safeZones) {
-          ctx.save();
-          ctx.strokeStyle = "#facc15";
-          ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.004));
-          ctx.setLineDash([12, 8]);
-          const mx = canvas.width * 0.1, my = canvas.height * 0.1;
-          ctx.strokeRect(mx, my, canvas.width * 0.8, canvas.height * 0.8);
-          ctx.fillStyle = "#facc15";
-          ctx.font = `bold ${Math.max(16, Math.round(canvas.width * 0.022))}px system-ui, sans-serif`;
-          ctx.fillText("📺 Keep titles inside this yellow box so TVs & phones don't cut them off!", mx + 12, my + 28);
-          ctx.restore();
-        }
-      }
-
-      function runColorBuddy() {
-        if (!window.CoronaBridge || !CoronaBridge.SimpleAI) return;
-        const ai = CoronaBridge.SimpleAI.analyzeCutStage(canvas, { durationSec: 30 }, state.incomingForgeAI);
-        state.latestAI = ai;
-        document.getElementById("buddy-headline").textContent = "🎨 " + ai.kidHeadline;
-        document.getElementById("buddy-message").textContent = ai.kidMessage;
-        const applyBtn = document.getElementById("buddy-apply-btn");
-        applyBtn.textContent = "✨ " + ai.kidButtonLabel;
-        applyBtn.onclick = () => {
-          setActiveLook(ai.recommendedLut);
-          document.getElementById("buddy-message").textContent = "✅ Applied \"" + ai.friendlyLookName + "\"! Your picture looks awesome.";
-        };
-      }
-
-      function setActiveLook(lookKey) {
-        state.look = lookKey;
-        document.querySelectorAll(".look-card").forEach(btn => {
-          btn.classList.toggle("active", btn.getAttribute("data-look") === lookKey);
-        });
-        renderStage();
-      }
-
-      function loadImageFile(file) {
-        if (!file) return;
-        state.fileName = file.name.replace(/\.[^.]+$/, "") || "My Picture";
-        document.getElementById("file-status-text").textContent = "✅ Loaded: " + file.name;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            state.img = img;
-            renderStage();
-            runColorBuddy();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      // Prevent stray browser tab drops anywhere on page
-      ["dragover", "drop"].forEach(evt => {
-        document.documentElement.addEventListener(evt, e => e.preventDefault());
-      });
-      const dz = document.getElementById("bay-dropzone");
-      dz.addEventListener("dragover", () => dz.classList.add("dragover"));
-      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-      dz.addEventListener("drop", (e) => {
-        dz.classList.remove("dragover");
-        if (e.dataTransfer && e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
-      });
-      document.getElementById("bay-file-input").addEventListener("change", function () {
-        if (this.files && this.files[0]) loadImageFile(this.files[0]);
-        this.value = "";
-      });
-
-      document.querySelectorAll(".look-card").forEach(btn => {
-        btn.addEventListener("click", () => setActiveLook(btn.getAttribute("data-look")));
-      });
-
-      // Easy Mode / Pro Mode Toggle
-      const modeBtn = document.getElementById("mode-toggle-btn");
-      modeBtn.addEventListener("click", () => {
-        const isPro = document.body.classList.toggle("pro-mode");
-        modeBtn.textContent = isPro ? "🔧 Pro Mode: ON" : "🎈 Easy Mode: ON";
-      });
-
-      // Pro Sliders
-      [["sl-bright", "brightness", "val-bright"], ["sl-contrast", "contrast", "val-contrast"], ["sl-sat", "saturate", "val-sat"]].forEach(([id, key, lbl]) => {
-        document.getElementById(id).addEventListener("input", function () {
-          state[key] = Number(this.value);
-          document.getElementById(lbl).textContent = this.value + "%";
-          renderStage();
-        });
-      });
-
-      document.getElementById("toggle-safezone-btn").addEventListener("click", function () {
-        state.safeZones = !state.safeZones;
-        this.textContent = state.safeZones ? "📺 TV & Phone Border Guide: ON" : "📺 TV & Phone Border Guide: OFF";
-        renderStage();
-      });
-
-      // Direct Save to Computer (showSaveFilePicker with instant download fallback)
-      document.getElementById("save-ssd-btn").addEventListener("click", async () => {
-        const outName = state.fileName + "-corona-cut.png";
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          if ("showSaveFilePicker" in window) {
-            try {
-              const handle = await window.showSaveFilePicker({
-                suggestedName: outName,
-                types: [{ description: "PNG Picture", accept: { "image/png": [".png"] } }]
-              });
-              const writable = await handle.createWritable();
-              await writable.write(blob);
-              await writable.close();
-              alert("✅ Saved " + outName + " straight to your folder!");
-              return;
-            } catch (e) {}
-          }
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = outName;
-          a.click();
-        }, "image/png");
-      });
-
-      // Build Handoff & Magic QR Code
-      function buildForgeHandoff(includeWebP) {
-        const ai = state.latestAI || (window.CoronaBridge ? CoronaBridge.SimpleAI.analyzeCutStage(canvas, { durationSec: 30 }, state.incomingForgeAI) : null);
-        const thumb = includeWebP && window.CoronaBridge ? CoronaBridge.packWebPThumb(canvas, 480, 0.78) : null;
-        return {
-          direction: "corona-cut -> corona-forge",
-          scenePayload: {
-            id: "SCN-" + Date.now().toString().slice(-5),
-            title: state.fileName,
-            durationSec: 30,
-            lut: state.look,
-            graphicAsset: {
-              fileName: state.fileName + ".png",
-              dimensions: `${canvas.width}x${canvas.height}`,
-              lutApplied: state.look,
-              previewWebP: thumb || "[QR Compact Mode]"
-            }
-          },
-          aiContext: ai
-        };
-      }
-
-      document.getElementById("show-qr-btn").addEventListener("click", () => {
-        if (!window.CoronaBridge) return;
-        const compactPacket = buildForgeHandoff(false);
-        const qrUrl = CoronaBridge.buildHandoffUrl("https://corona-forge.pages.dev/edit-bay", "forge", compactPacket, false);
-        state.latestHandoffUrl = qrUrl;
-        try {
-          CoronaBridge.renderQR(document.getElementById("qr-canvas"), qrUrl, { scale: 5 });
-        } catch (err) {
-          alert("Tip: Shorten your file name slightly so it fits inside a small QR code!");
-        }
-        document.getElementById("qr-modal").classList.add("open");
-      });
-
-      document.getElementById("copy-link-btn").addEventListener("click", async () => {
-        if (state.latestHandoffUrl) {
-          await navigator.clipboard.writeText(state.latestHandoffUrl);
-          alert("✅ Magic Link copied! Paste it on your phone or second computer.");
-        }
-      });
-      document.getElementById("close-qr-btn").addEventListener("click", () => {
-        document.getElementById("qr-modal").classList.remove("open");
-      });
-
-      document.getElementById("send-forge-btn").addEventListener("click", () => {
-        const fullPacket = buildForgeHandoff(true);
-        const url = window.CoronaBridge
-          ? CoronaBridge.buildHandoffUrl("https://corona-forge.pages.dev/edit-bay", "forge_scene", fullPacket, true)
-          : `https://corona-forge.pages.dev/edit-bay?forge_scene=${encodeURIComponent(JSON.stringify(fullPacket))}`;
-        window.open(url, "_blank", "noopener");
-      });
-
-      // Scan QR image exported from Corona Forge
-      document.getElementById("scan-qr-btn").addEventListener("click", () => {
-        document.getElementById("qr-file-input").click();
-      });
-      document.getElementById("qr-file-input").addEventListener("change", function () {
-        const file = this.files && this.files[0];
-        if (!file || !window.CoronaBridge) return;
+    /* 3. PICTURE FILE UPLOAD & DRAG-DROP */
+    function loadImageFile(file) {
+      if (!file) return;
+      state.fileName = file.name.replace(/\.[^.]+$/, "") || "My_Picture";
+      document.getElementById("file-status-text").textContent = "✅ Loaded: " + file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
         const img = new Image();
-        img.onload = async () => {
-          const raw = await CoronaBridge.scanQRFromSource(img);
-          if (raw) {
-            const hashPart = raw.split("#")[1] || raw.split("?")[1] || "";
-            const params = new URLSearchParams(hashPart);
-            const encoded = params.get("cut") || params.get("forge") || params.get("forge_scene");
-            const decoded = CoronaBridge.decodePayload(encoded);
-            if (decoded && decoded.aiContext) {
-              state.incomingForgeAI = decoded.aiContext;
-              runColorBuddy();
-              alert("🎉 Magic QR Code read! Color & Look Buddy adapted to Corona Forge.");
-            }
-          } else {
-            alert("No QR code spotted in that picture—try a clearer screenshot!");
-          }
+        img.onload = () => {
+          state.img = img;
+          document.getElementById("card-step-1").classList.add("done");
+          renderStage();
+          runColorBuddy();
         };
-        img.src = URL.createObjectURL(file);
-        this.value = "";
-      });
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-      // Boot: Check for incoming Corona Forge handoff & mount Grade-4 "How to Do It" Guide
-      if (window.CoronaBridge) {
-        const incoming = CoronaBridge.consumeHandoff(["cut", "forge", "forge_scene"]);
-        if (incoming && incoming.data && incoming.data.aiContext) {
-          state.incomingForgeAI = incoming.data.aiContext;
+    document.getElementById("file-picker").addEventListener("change", (e) => {
+      loadImageFile(e.target.files && e.target.files[0]);
+    });
+
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      loadImageFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+
+    /* 4. CANVAS RENDERING WITH MOVIE LOOKS & SAFE-ZONE */
+    function getLookFilterString() {
+      let extra = "";
+      if (state.look === "cinematic") extra = " contrast(114%) saturate(118%) sepia(14%)";
+      else if (state.look === "crisp") extra = " brightness(106%) contrast(118%) saturate(132%)";
+      else if (state.look === "vintage") extra = " brightness(104%) contrast(96%) sepia(32%) saturate(112%)";
+      return `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturate}%)${extra}`;
+    }
+
+    function renderStage() {
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#050811";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!state.img) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "800 32px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👆 Click 'Pick a Picture' or 'Try Sample Picture' above!", canvas.width / 2, canvas.height / 2);
+        ctx.restore();
+        return;
+      }
+
+      const scale = Math.min(canvas.width / state.img.width, canvas.height / state.img.height);
+      const dw = Math.round(state.img.width * scale);
+      const dh = Math.round(state.img.height * scale);
+      const dx = Math.round((canvas.width - dw) / 2);
+      const dy = Math.round((canvas.height - dh) / 2);
+
+      ctx.filter = getLookFilterString();
+      ctx.drawImage(state.img, dx, dy, dw, dh);
+      ctx.filter = "none";
+
+      if (state.look === "cinematic") {
+        ctx.fillStyle = "rgba(14, 116, 144, 0.10)";
+        ctx.fillRect(dx, dy, dw, dh);
+      }
+
+      const safeChk = document.getElementById("chk-safe-zone");
+      if (safeChk && safeChk.checked) {
+        const mx = canvas.width * 0.1;
+        const my = canvas.height * 0.1;
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 8]);
+        ctx.strokeRect(mx, my, canvas.width * 0.8, canvas.height * 0.8);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 22px system-ui, sans-serif";
+        ctx.fillText("📺 Keep titles inside this yellow box so TVs & phones don't cut them off!", mx + 14, my + 32);
+      }
+      ctx.restore();
+    }
+
+    /* 5. AI COLOR & LOOK BUDDY (USES corona-bridge.js SimpleAI) */
+    function runColorBuddy() {
+      if (!window.CoronaBridge || !CoronaBridge.SimpleAI) return;
+      const ai = CoronaBridge.SimpleAI.analyzeCutStage(canvas, { durationSec: 30 }, state.incomingForgeAI);
+      state.latestAI = ai;
+      document.getElementById("buddy-headline").textContent = "🎨 " + ai.kidHeadline;
+      document.getElementById("buddy-message").textContent = ai.kidMessage;
+      const applyBtn = document.getElementById("buddy-apply-btn");
+      applyBtn.textContent = "✨ " + ai.kidButtonLabel;
+      applyBtn.onclick = () => {
+        setActiveLook(ai.recommendedLut);
+        document.getElementById("buddy-message").textContent =
+          '✅ Applied "' + ai.friendlyLookName + '"! Your picture looks awesome.';
+      };
+    }
+
+    function setActiveLook(lookKey) {
+      state.look = lookKey;
+      document.querySelectorAll(".look-card").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-look") === lookKey);
+      });
+      document.getElementById("card-step-2").classList.add("done");
+      renderStage();
+      if (document.body.classList.contains("pro-mode")) refreshMagicQR();
+    }
+
+    function updateProSliders() {
+      state.brightness = Number(document.getElementById("sl-brightness").value);
+      state.contrast = Number(document.getElementById("sl-contrast").value);
+      state.saturate = Number(document.getElementById("sl-saturate").value);
+      document.getElementById("val-brightness").textContent = state.brightness + "%";
+      document.getElementById("val-contrast").textContent = state.contrast + "%";
+      document.getElementById("val-saturate").textContent = state.saturate + "%";
+      renderStage();
+    }
+
+    function resetProSliders() {
+      document.getElementById("sl-brightness").value = 100;
+      document.getElementById("sl-contrast").value = 100;
+      document.getElementById("sl-saturate").value = 100;
+      updateProSliders();
+    }
+
+    /* 6. STEP 3: SAVE PNG OR SEND TO CORONA FORGE VIDEO MAKER */
+    function downloadFinishedPicture() {
+      if (!state.img) {
+        loadSamplePicture();
+        return;
+      }
+      const link = document.createElement("a");
+      link.download = `${state.fileName}-${state.look}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      document.getElementById("card-step-3").classList.add("done");
+    }
+
+    function buildHandoffPayload() {
+      const thumb = (window.CoronaBridge && CoronaBridge.packWebPThumb)
+        ? CoronaBridge.packWebPThumb(canvas, 480)
+        : canvas.toDataURL("image/webp", 0.78);
+
+      return {
+        schema: "corona-ecosystem-handoff-v15-ai",
+        direction: "corona-cut-edit-bay -> corona-forge",
+        aiContext: state.latestAI || {
+          recommendedLut: state.look,
+          friendlyLookName: state.look,
+          safeZoneMargin: 0.1
+        },
+        scenePayload: {
+          title: state.fileName,
+          durationSec: 8,
+          look: state.look,
+          graphicAsset: {
+            fileName: `${state.fileName}-${state.look}.webp`,
+            previewWebP: thumb
+          }
         }
-        CoronaBridge.mountHowToGuide({
-          appTitle: "Corona Cut (Picture & Look Studio)",
+      };
+    }
+
+    function refreshMagicQR() {
+      const target = document.getElementById("qr-target");
+      if (!target || !window.CoronaBridge || !CoronaBridge.renderQR) return;
+      const shareUrl = `${window.location.origin}/edit-bay#cut=${encodeURIComponent(JSON.stringify({ look: state.look, fileName: state.fileName }))}`;
+      CoronaBridge.renderQR(target, shareUrl);
+    }
+
+    function sendToVideoMaker() {
+      if (!state.img) {
+        loadSamplePicture();
+        return;
+      }
+      const payload = buildHandoffPayload();
+      localStorage.setItem("coronacut_forge_outbox_v15", JSON.stringify(payload));
+      document.getElementById("card-step-3").classList.add("done");
+      window.open(
+        `https://corona-forge.pages.dev/edit-bay?forge_scene=${encodeURIComponent(JSON.stringify(payload))}`,
+        "_blank",
+        "noopener"
+      );
+    }
+
+    /* 7. BOOT: MOUNT 3-STEP HOW-TO BAR + CHECK INCOMING BRIDGE HANDOFF */
+    (function bootEasyEditBay() {
+      const savedMode = localStorage.getItem("coronacut_easy_mode_v15") || "easy";
+      setStudioMode(savedMode);
+
+      if (window.CoronaBridge && CoronaBridge.mountHowToBar) {
+        CoronaBridge.mountHowToBar("#howto-bar-slot", {
+          appName: "Corona Cut Easy Edit Bay",
           steps: [
-            { emoji: "1️⃣", title: "Pick a Picture", text: "Click 'Choose Picture from Computer' or drag any photo onto the big dark screen.", targetSelector: "#pick-file-btn" },
-            { emoji: "2️⃣", title: "Pick a Cool Movie Look", text: "Tap 'Try Recommended Look' on the Color & Look Buddy card to make your colors pop!", targetSelector: "#ai-buddy-card" },
-            { emoji: "3️⃣", title: "Save or Send to Video Maker", text: "Click 'Save Picture to My Computer' or 'Send to Video Maker' to put it in your movie!", targetSelector: "#step3-panel" }
+            { emoji: "🖼️", title: "1. Pick a Picture", detail: "Click the blue box or 'Try Sample Picture' to put your photo on stage." },
+            { emoji: "🎨", title: "2. Pick a Cool Movie Look", detail: "Tap one of the 4 movie look cards—or let Color Buddy pick for you!" },
+            { emoji: "🎬", title: "3. Save or Send", detail: "Save your finished picture or send it straight to Corona Forge Video Maker." }
           ]
         });
       }
 
-      drawWelcomeStage();
+      if (window.CoronaBridge && CoronaBridge.consumeHandoff) {
+        const incoming = CoronaBridge.consumeHandoff();
+        if (incoming && incoming.aiContext) {
+          state.incomingForgeAI = incoming.aiContext;
+        }
+      }
+
+      renderStage();
     })();
   </script>
 </body>
