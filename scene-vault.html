@@ -147,6 +147,7 @@
     th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; }
   </style>
+<script src="./corona-bridge.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -377,5 +378,19 @@
 
     renderVault();
   </script>
+<script>
+  (function initSceneVaultEasyMode() {
+    if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
+      CoronaBridge.mountHowToGuide({
+        appTitle: "Scene Vault (Saved Scenes & Looks)",
+        steps: [
+          { emoji: "1️⃣", title: "Give Your Scene a Name", text: "Type a fun title like 'My Intro' and pick a look you like.", targetSelector: "#scn-code" },
+          { emoji: "2️⃣", title: "Save to Your Vault", text: "Click Save Preset to Vault so your scene stays safe for later.", targetSelector: ".btn-primary" },
+          { emoji: "3️⃣", title: "Reuse or Send to Video Maker", text: "Pick any saved scene from the list on the left whenever you need it!", targetSelector: "#scene-list" }
+        ]
+      });
+    }
+  })();
+</script>
 </body>
 </html>

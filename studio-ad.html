@@ -44,6 +44,7 @@
     .deny { color: #fca5a5; font-weight: 700; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   </style>
+<script src="./corona-bridge.js"></script>
 </head>
 <body>
 
@@ -168,5 +169,22 @@
     renderUsers();
     renderActive(current);
   </script>
+<script>
+  (function initStudioAdEasyMode() {
+    const savedMode = localStorage.getItem("coronacut_easy_mode_v15") || "easy";
+    document.body.classList.toggle("pro-mode", savedMode === "pro");
+
+    if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
+      CoronaBridge.mountHowToGuide({
+        appTitle: "Studio AD & Roles (Easy Mode)",
+        steps: [
+          { emoji: "1️⃣", title: "Pick Your Studio Role", text: "Click Activate Session on any friendly card—no password needed!", targetSelector: "#user-list" },
+          { emoji: "2️⃣", title: "Or Add a New Creator", text: "Type a name and pick a role to make a new studio pass.", targetSelector: "#new-name" },
+          { emoji: "3️⃣", title: "Jump Into Creating", text: "Click Edit Bay or Scene Vault in the top bar to start making!", targetSelector: ".nav-links" }
+        ]
+      });
+    }
+  })();
+</script>
 </body>
 </html>
