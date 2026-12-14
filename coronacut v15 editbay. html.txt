@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>CORONA CUT v15.0.0 — Mobile &amp; Desktop Edit Bay</title>
+  <script src="./corona-bridge.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --border: #24324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links a,
+    button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-links a.active,
+    button.btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    button.btn-success {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    button.btn-warn {
+      background: #b45309;
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    button.btn-danger {
+      background: #991b1b;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    button.btn-purple {
+      background: #6d28d9;
+      border-color: #a78bfa;
+      color: #fff;
+    }
+
+    .mode-pill.active {
+      background: #059669;
+      border-color: #6ee7b7;
+      color: #fff;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .step-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .step-card.done {
+      border-color: #10b981;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-right: 6px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.45fr) minmax(290px, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dropzone {
+      border: 2px dashed #38bdf8;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(14, 165, 233, 0.08);
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #34d399;
+    }
+
+    #bay-media-notice {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    #bay-media-notice.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .stage-box {
+      position: relative;
+      background: #04070e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    canvas#bay-canvas {
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    video#bay-video-preview {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      display: none;
+      margin-top: 8px;
+      background: #000;
+    }
+
+    .raw-text-box {
+      display: none;
+      width: 100%;
+      max-height: 220px;
+      overflow: auto;
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    .looks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .look-btn {
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .look-btn.active {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .pro-only {
+      display: none;
+    }
+
+    body.pro-mode .pro-only {
+      display: block;
+    }
+
+    .pro-inline {
+      display: none;
+    }
+
+    body.pro-mode .pro-inline {
+      display: inline-flex;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 48px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .converter-bar,
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Dedicated OpenShot-Style Multi-Track Video/Audio Cut Timeline */
+    .timeline-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ruler-wrap {
+      position: relative;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 28px;
+      cursor: ew-resize;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .playhead-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      left: 0px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      background: #0b1220;
+      border: 1px solid #24324d;
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .track-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .track-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+
+    .track-controls button {
+      padding: 4px 7px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .track-controls button.on {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    .track-lane {
+      position: relative;
+      min-height: 42px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed #334155;
+      border-radius: 6px;
+      padding: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .clip-chip {
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid #38bdf8;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .clip-chip.audio-clip {
+      background: rgba(109, 40, 217, 0.25);
+      border-color: #a78bfa;
+    }
+
+    .clip-chip.selected {
+      outline: 2px solid #fbbf24;
+    }
+
+    .small-muted {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <strong>🎞️ CORONA CUT</strong>
+      <span class="badge">v15.0.0 • Mobile &amp; Cut Bay</span>
+      <span class="small-muted">Tiers: Free (Live) • Proprietary &amp; Pro Labs (Planned)</span>
+    </div>
+
+    <nav class="nav-links">
+      <a href="./index.html">Cut Command</a>
+      <a href="./edit-bay.html" class="active">Edit Bay</a>
+      <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
+      <a href="./scene-vault.html">Scene Vault</a>
+      <button type="button" id="btn-easy-mode" class="mode-pill active" onclick="setBayMode('easy')">🎈 Kid &amp; Easy Mode</button>
+      <button type="button" id="btn-pro-mode" class="mode-pill" onclick="setBayMode('pro')">🔧 Pro Mode</button>
+      <span id="pwa-install-slot"></span>
+    </nav>
+  </header>
+
+  <main>
+    <div id="howto-slot"></div>
+
+    <section class="steps-strip">
+      <div id="card-step-1" class="step-card">
+        <div><span class="step-num">1</span><strong>Pick a Picture or Capture</strong></div>
+        <div class="small-muted">Drop or choose what you captured—shown faithfully on screen.</div>
+      </div>
+      <div id="card-step-2" class="step-card">
+        <div><span class="step-num">2</span><strong>Pick a Movie Look</strong></div>
+        <div class="small-muted">Tap a look or let Color &amp; Look Buddy suggest one.</div>
+      </div>
+      <div id="card-step-3" class="step-card">
+        <div><span class="step-num">3</span><strong>Save or Send to Corona Forge</strong></div>
+        <div class="small-muted">Convert/save locally or hand off to Corona Forge finishing.</div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>📥 Step 1: Faithful Media Stage (Zero Reinterpretation)</strong>
+          <div class="action-row">
+            <button type="button" onclick="loadSamplePicture()">✨ Try Sample Picture</button>
+            <button type="button" class="btn-danger" onclick="unloadCurrentMedia()">🗑️ Unload / Delete</button>
+          </div>
+        </div>
+
+        <label for="bay-file-input" id="bay-dropzone" class="dropzone">
+          <div><strong>📂 Tap or Drop Captured Graphic, RAW, 3D Mesh, or Video File</strong></div>
+          <div id="file-status-text" class="small-muted" style="margin-top:4px;">
+            Ready: No file loaded yet.
+          </div>
+          <input
+            type="file"
+            id="bay-file-input"
+            style="display:none"
+            accept="image/*,video/*,audio/*,.svg,.xml,.json,.psd,.tga,.tif,.tiff,.raw,.cr2,.nef,.arw,.dng,.obj,.stl,.cube"
+          />
+        </label>
+
+        <div id="bay-media-notice" role="status">
+          ℹ️ Faithful preview mode active: files display directly as captured without reinterpretation.
+        </div>
+
+        <div class="converter-bar">
+          <span class="small-muted"><strong>🔄 Converter &amp; Export:</strong></span>
+          <button type="button" class="btn-primary" id="btn-grab-frame" onclick="grabFrameFromLoadedVideo()">🎬 Grab Video Frame to Stage</button>
+          <button type="button" class="btn-success" onclick="exportStageAs('image/png', 'png')">💾 Save PNG</button>
+          <button type="button" onclick="exportStageAs('image/webp', 'webp')">Convert WebP</button>
+          <button type="button" onclick="exportStageAs('image/jpeg', 'jpg')">Convert JPG</button>
+          <button type="button" class="btn-purple" onclick="saveStageToPickedFolder()">📁 Save to Folder</button>
+        </div>
+
+        <div class="stage-box" id="stage-box">
+          <div id="stage-empty-prompt" class="small-muted">
+            👆 Pick or drop a file above (or tap <strong>Try Sample Picture</strong>) to view it on the stage.
+          </div>
+          <canvas id="bay-canvas" width="1280" height="720"></canvas>
+          <video id="bay-video-preview" controls playsinline></video>
+          <pre id="bay-raw-inspector" class="raw-text-box"></pre>
+        </div>
+
+        <div id="media-meta-bar" class="small-muted">
+          Format / Metadata: None loaded
+        </div>
+      </section>
+
+      <aside class="card">
+        <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:10px;">
+          <strong id="buddy-headline">🎨 Color &amp; Look Buddy</strong>
+          <div id="buddy-message" class="small-muted" style="margin-top:4px;">
+            Load a picture or grab a video frame and I will recommend a friendly movie look!
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn-primary" id="btn-buddy-apply" onclick="applyBuddyRecommendation()">✨ Try Recommended Look</button>
+          </div>
+        </div>
+
+        <strong>🎬 Step 2: Pick a Movie Look</strong>
+        <div class="looks-grid" id="looks-grid">
+          <button type="button" class="look-btn active" data-look="original" onclick="selectLook('original')">
+            <div><strong>☀️ Natural &amp; Clean</strong></div>
+            <div class="small-muted">True colors just like your camera</div>
+          </button>
+          <button type="button" class="look-btn" data-look="cinematic" onclick="selectLook('cinematic')">
+            <div><strong>🎞️ Hollywood Movie</strong></div>
+            <div class="small-muted">Warm faces &amp; rich shadows</div>
+          </button>
+          <button type="button" class="look-btn" data-look="crisp" onclick="selectLook('crisp')">
+            <div><strong>⚡ Bright &amp; Pop</strong></div>
+            <div class="small-muted">Crisp contrast &amp; lively color</div>
+          </button>
+          <button type="button" class="look-btn" data-look="vintage" onclick="selectLook('vintage')">
+            <div><strong>📼 Retro Gold Film</strong></div>
+            <div class="small-muted">Cozy throwback movie glow</div>
+          </button>
+        </div>
+
+        <div class="pro-only">
+          <hr style="border:0;border-top:1px solid var(--border);margin:8px 0;" />
+          <strong>🔧 Pro Mode Controls</strong>
+          <div class="slider-row" style="margin-top:8px;">
+            <label for="rng-exposure">Exposure</label>
+            <input type="range" id="rng-exposure" min="50" max="150" value="100" oninput="syncSliders()" />
+            <span id="val-exposure">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-contrast">Contrast</label>
+            <input type="range" id="rng-contrast" min="50" max="150" value="100" oninput="syncSliders()" />
+            <span id="val-contrast">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-saturate">Saturation</label>
+            <input type="range" id="rng-saturate" min="0" max="200" value="100" oninput="syncSliders()" />
+            <span id="val-saturate">100%</span>
+          </div>
+          <div class="slider-row">
+            <label for="rng-hue">Hue Shift</label>
+            <input type="range" id="rng-hue" min="-180" max="180" value="0" oninput="syncSliders()" />
+            <span id="val-hue">0°</span>
+          </div>
+
+          <div class="action-row" style="margin-top:8px;">
+            <label for="lut-cube-input" class="nav-links" style="cursor:pointer;">
+              <span style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);font-size:0.82rem;">🎨 Load .CUBE LUT</span>
+            </label>
+            <input type="file" id="lut-cube-input" accept=".cube" style="display:none" onchange="handleCubeLutFile(event)" />
+            <button type="button" id="btn-safe-guides" onclick="toggleSafeGuides()">📐 Safe Zones: OFF</button>
+          </div>
+          <div id="lut-status" class="small-muted" style="margin-top:6px;">3D LUT: None loaded</div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:6px 0;" />
+        <strong>🚀 Step 3: Send to Corona Forge (PC Finishing Suite)</strong>
+        <div class="small-muted">
+          Corona Cut collects/rough-cuts on the fly; Corona Forge collates scenes, trim/stretch, BPM beat sync, and final mastering.
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-success" onclick="sendStageToCoronaForge()">🎬 Send to Corona Forge →</button>
+          <button type="button" class="pro-inline" onclick="generateHandoffQR()">📲 Handoff QR</button>
+        </div>
+        <div id="qr-output-box" class="small-muted"></div>
+      </aside>
+    </div>
+
+    <section class="timeline-card" id="openshot-cut-timeline">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <strong>✂️ Dedicated OpenShot-Style Cut Bay Timeline (Tracks, Solo / Mute / On-Off, Playhead &amp; Razor Cuts)</strong>
+          <div class="small-muted">Click or drag anywhere on the ruler to scrub the playhead • Click a clip to select • Use Razor Cut to slice</div>
+        </div>
+        <div class="action-row">
+          <button type="button" onclick="addTimelineTrack('video')">+ Add Video Track</button>
+          <button type="button" onclick="addTimelineTrack('audio')">+ Add Audio Track</button>
+          <button type="button" id="btn-razor-mode" onclick="toggleRazorMode()">✂ Razor Cut: OFF</button>
+          <button type="button" class="btn-warn" onclick="splitSelectedClipAtPlayhead()">🔪 Split at Playhead</button>
+          <button type="button" onclick="addCurrentStageToTimeline()">➕ Add Stage Clip</button>
+          <span id="playhead-readout" class="badge">00:00.0s / 30.0s</span>
+        </div>
+      </div>
+
+      <div class="ruler-wrap" id="timeline-ruler" onclick="scrubPlayheadFromEvent(event)">
+        <div class="playhead-line" id="playhead-line"></div>
+      </div>
+
+      <div class="tracks-list" id="tracks-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const FORGE_URL = "https://corona-forge.pages.dev/edit-bay";
+    const STORAGE_KEYS = {
+      mode: "coronacut_easy_mode_v15",
+      session: "coronacut_active_session",
+      outbox: "coronacut_v14_forge_outbox"
+    };
+
+    const state = {
+      img: null,
+      fileName: "Captured_Media",
+      fileSize: 0,
+      fileType: "",
+      lastVideoFile: null,
+      look: "original",
+      exposure: 100,
+      contrast: 100,
+      saturate: 100,
+      hue: 0,
+      lutName: null,
+      lutFn: null,
+      showSafeGuides: false,
+      razorMode: false,
+      playheadSec: 0,
+      durationSec: 30,
+      selectedClipId: "clip-v1-a",
+      tracks: [
+        {
+          id: "trk-v1",
+          name: "V1 • Mobile Rough Cut",
+          kind: "video",
+          enabled: true,
+          solo: false,
+          muted: false,
+          clips: [
+            { id: "clip-v1-a", title: "Take 01 (0s–12s)", startSec: 0, endSec: 12 },
+            { id: "clip-v1-b", title: "Take 02 (12s–24s)", startSec: 12, endSec: 24 }
+          ]
+        },
+        {
+          id: "trk-a1",
+          name: "A1 • Field Audio",
+          kind: "audio",
+          enabled: true,
+          solo: false,
+          muted: false,
+          clips: [
+            { id: "clip-a1-a", title: "Voice / Ambience (0s–20s)", startSec: 0, endSec: 20 }
+          ]
+        }
+      ],
+      trackCounter: 2
+    };
+
+    const canvas = document.getElementById("bay-canvas");
+    const ctx = canvas.getContext("2d");
+    const videoEl = document.getElementById("bay-video-preview");
+    const rawBox = document.getElementById("bay-raw-inspector");
+    const emptyPrompt = document.getElementById("stage-empty-prompt");
+
+    function showBayMediaNotice(message, isWarning = false) {
+      const notice = document.getElementById("bay-media-notice");
+      const fileStatus = document.getElementById("file-status-text");
+      const prefix = isWarning ? "⚠️ " : "ℹ️ ";
+      if (notice) {
+        notice.textContent = prefix + message;
+        notice.classList.toggle("warn", Boolean(isWarning));
+      }
+      if (fileStatus && isWarning) {
+        fileStatus.textContent = prefix + message;
+      }
+      if (isWarning) {
+        console.warn("[Corona Cut Edit Bay]", message);
+      } else {
+        console.info("[Corona Cut Edit Bay]", message);
+      }
+    }
+
+    function setBayMode(mode) {
+      const isPro = mode === "pro";
+      document.body.classList.toggle("pro-mode", isPro);
+      document.getElementById("btn-easy-mode").classList.toggle("active", !isPro);
+      document.getElementById("btn-pro-mode").classList.toggle("active", isPro);
+      localStorage.setItem(STORAGE_KEYS.mode, mode);
+    }
+
+    function initBridgeHelpers() {
+      if (window.CoronaBridge) {
+        if (typeof window.CoronaBridge.mountInstallButton === "function") {
+          window.CoronaBridge.mountInstallButton("#pwa-install-slot");
+        }
+        if (typeof window.CoronaBridge.mountHowToGuide === "function") {
+          window.CoronaBridge.mountHowToGuide("#howto-slot", {
+            title: "How to Use Corona Cut Edit Bay (3 Easy Steps)",
+            steps: [
+              "Pick or drop what you captured on your mobile or camera.",
+              "Tap a Movie Look or let Color & Look Buddy pick one.",
+              "Save PNG/WebP/JPG or send to Corona Forge for final finishing."
+            ]
+          });
+        }
+      }
+    }
+
+    function initIntakeEvents() {
+      const input = document.getElementById("bay-file-input");
+      const dropzone = document.getElementById("bay-dropzone");
+
+      if (input) {
+        input.addEventListener("change", () => {
+          if (input.files && input.files[0]) {
+            handleCapturedFile(input.files[0]);
+            input.value = "";
+          }
+        });
+      }
+
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((evName) => {
+        document.documentElement.addEventListener(evName, (e) => e.preventDefault(), false);
+      });
+
+      if (dropzone) {
+        dropzone.addEventListener("dragover", () => dropzone.classList.add("dragover"));
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+        dropzone.addEventListener("drop", (e) => {
+          dropzone.classList.remove("dragover");
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files[0]) {
+            handleCapturedFile(files[0]);
+          }
+        });
+      }
+    }
+
+    function extractEmbeddedJpegBlob(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let start = -1;
+      for (let i = 0; i < bytes.length - 3; i++) {
+        if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) {
+          start = i;
+          break;
+        }
+      }
+      if (start === -1) return null;
+      for (let j = bytes.length - 2; j > start + 2; j--) {
+        if (bytes[j] === 0xff && bytes[j + 1] === 0xd9) {
+          return new Blob([bytes.slice(start, j + 2)], { type: "image/jpeg" });
+        }
+      }
+      return null;
+    }
+
+    function handleCapturedFile(file) {
+      if (!file) return;
+      state.fileName = file.name;
+      state.fileSize = file.size;
+      state.fileType = file.type || "unknown";
+      document.getElementById("file-status-text").textContent = `✓ Loaded: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      document.getElementById("media-meta-bar").textContent = `File: ${file.name} • MIME: ${state.fileType} • Size: ${file.size.toLocaleString()} bytes`;
+      document.getElementById("card-step-1").classList.add("done");
+
+      rawBox.style.display = "none";
+      const lower = file.name.toLowerCase();
+
+      if (file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v|3gp|avi|mkv)$/i.test(lower)) {
+        state.lastVideoFile = file;
+        const url = URL.createObjectURL(file);
+        videoEl.src = url;
+        videoEl.style.display = "block";
+        emptyPrompt.style.display = "none";
+
+        videoEl.onerror = () => {
+          showBayMediaNotice(
+            `Captured video "${file.name}" selected, but this browser cannot play its container/codec directly. Convert it first or open in Corona Forge.`,
+            true
+          );
+        };
+        videoEl.onloadedmetadata = () => {
+          showBayMediaNotice(
+            `Direct video preview ready for "${file.name}" (${(videoEl.duration || 0).toFixed(1)}s). Use "Grab Video Frame to Stage" anytime.`
+          );
+        };
+        return;
+      }
+
+      if (/\.(obj|stl)$/i.test(lower)) {
+        videoEl.style.display = "none";
+        file.text().then((txt) => {
+          const lines = txt.split(/\r?\n/);
+          const vertexCount = lines.filter((l) => l.trim().startsWith("v ")).length;
+          rawBox.style.display = "block";
+          rawBox.textContent = `3D Wireframe Container (${file.name})\nDetected lines: ${lines.length} • Vertex lines ("v "): ${vertexCount}\n\n` + txt.slice(0, 1200);
+          drawWireframeSummaryToCanvas(file.name, vertexCount, lines.length);
+          showBayMediaNotice(`Inspected 3D mesh "${file.name}" (${vertexCount} vertex lines) without altering source file.`);
+        });
+        return;
+      }
+
+      if (/\.(psd|tga|tif|tiff|raw|cr2|nef|arw|dng)$/i.test(lower)) {
+        videoEl.style.display = "none";
+        file.arrayBuffer().then((buf) => {
+          const thumbBlob = extractEmbeddedJpegBlob(buf);
+          if (thumbBlob) {
+            const url = URL.createObjectURL(thumbBlob);
+            const img = new Image();
+            img.onload = () => {
+              state.img = img;
+              emptyPrompt.style.display = "none";
+              renderBayStage();
+              runColorBuddy();
+              showBayMediaNotice(`Extracted faithful preview from "${file.name}" (${img.width}×${img.height}px).`);
+              URL.revokeObjectURL(url);
+            };
+            img.src = url;
+          } else {
+            rawBox.style.display = "block";
+            rawBox.textContent = `Studio/RAW Container: ${file.name} (${buf.byteLength.toLocaleString()} bytes)\nNo embedded JPEG preview found in header; browser/external RAW converter may be needed for full pixel decode.`;
+            showBayMediaNotice(
+              `Loaded "${file.name}" metadata. Camera RAW/studio binaries without an embedded preview may need external conversion.`,
+              true
+            );
+          }
+        });
+        return;
+      }
+
+      if (lower.endsWith(".json")) {
+        videoEl.style.display = "none";
+        file.text().then((txt) => {
+          rawBox.style.display = "block";
+          rawBox.textContent = txt.slice(0, 2000);
+          showBayMediaNotice(`Displayed JSON/scene file "${file.name}" as captured.`);
+        });
+        return;
+      }
+
+      videoEl.style.display = "none";
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.img = img;
+          emptyPrompt.style.display = "none";
+          renderBayStage();
+          runColorBuddy();
+          showBayMediaNotice(`Displayed "${file.name}" (${img.width}×${img.height}px) faithfully on the stage.`);
+        };
+        img.onerror = () => {
+          showBayMediaNotice(
+            `Could not render "${file.name}" as a direct image in this browser. Try converting it first.`,
+            true
+          );
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawWireframeSummaryToCanvas(name, vertices, lineCount) {
+      canvas.style.display = "block";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#091120";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(320, 120, 640, 480);
+      ctx.beginPath();
+      ctx.moveTo(320, 120);
+      ctx.lineTo(960, 600);
+      ctx.moveTo(960, 120);
+      ctx.lineTo(320, 600);
+      ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "700 28px system-ui, sans-serif";
+      ctx.fillText(`3D Mesh: ${name}`, 350, 170);
+      ctx.font = "500 20px system-ui, sans-serif";
+      ctx.fillStyle = "#93c5fd";
+      ctx.fillText(`Vertices: ${vertices} • Lines: ${lineCount}`, 350, 210);
+    }
+
+    function grabFrameFromLoadedVideo() {
+      const targetVideo = state.lastVideoFile ? videoEl : null;
+      if (!targetVideo || !targetVideo.src) {
+        showBayMediaNotice("Pick or drop a playable video file first before grabbing a frame.", true);
+        return;
+      }
+      if (targetVideo.videoWidth === 0 || targetVideo.videoHeight === 0) {
+        showBayMediaNotice("Video frame dimensions are not ready or codec is unsupported in this browser.", true);
+        return;
+      }
+      const snap = document.createElement("canvas");
+      snap.width = targetVideo.videoWidth;
+      snap.height = targetVideo.videoHeight;
+      snap.getContext("2d").drawImage(targetVideo, 0, 0, snap.width, snap.height);
+
+      const frameImg = new Image();
+      frameImg.onload = () => {
+        state.img = frameImg;
+        emptyPrompt.style.display = "none";
+        document.getElementById("card-step-1").classList.add("done");
+        renderBayStage();
+        runColorBuddy();
+        showBayMediaNotice(`Grabbed ${snap.width}×${snap.height} frame from "${state.fileName}" onto the stage.`);
+      };
+      frameImg.src = snap.toDataURL("image/png");
+    }
+
+    function loadSamplePicture() {
+      const off = document.createElement("canvas");
+      off.width = 1280;
+      off.height = 720;
+      const octx = off.getContext("2d");
+      const grad = octx.createLinearGradient(0, 0, 1280, 720);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.5, "#0284c7");
+      grad.addColorStop(1, "#10b981");
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, 1280, 720);
+      octx.fillStyle = "#ffffff";
+      octx.font = "800 56px system-ui, sans-serif";
+      octx.fillText("CORONA CUT • FIELD CAPTURE SAMPLE", 90, 290);
+      octx.font = "600 28px system-ui, sans-serif";
+      octx.fillStyle = "#e0f2fe";
+      octx.fillText("Step 1 Ready • Pick a Look or Send to Corona Forge", 90, 350);
+
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.fileName = "CoronaCut_Sample_1280x720.png";
+        emptyPrompt.style.display = "none";
+        document.getElementById("file-status-text").textContent = `✓ Loaded: ${state.fileName}`;
+        document.getElementById("card-step-1").classList.add("done");
+        renderBayStage();
+        runColorBuddy();
+        showBayMediaNotice("Loaded sample capture onto the Edit Bay stage.");
+      };
+      img.src = off.toDataURL("image/png");
+    }
+
+    function unloadCurrentMedia() {
+      state.img = null;
+      state.lastVideoFile = null;
+      state.fileName = "Captured_Media";
+      canvas.style.display = "none";
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.style.display = "none";
+      rawBox.style.display = "none";
+      emptyPrompt.style.display = "block";
+      document.getElementById("file-status-text").textContent = "Ready: No file loaded yet.";
+      document.getElementById("media-meta-bar").textContent = "Format / Metadata: None loaded";
+      document.getElementById("card-step-1").classList.remove("done");
+      showBayMediaNotice("Unloaded / deleted active media from the stage.");
+    }
+
+    function getFilterString() {
+      let extra = "";
+      if (state.look === "cinematic") extra = " contrast(114%) saturate(118%) sepia(14%)";
+      else if (state.look === "crisp") extra = " brightness(106%) contrast(118%) saturate(132%)";
+      else if (state.look === "vintage") extra = " brightness(104%) contrast(96%) sepia(32%) saturate(112%)";
+      return `brightness(${state.exposure}%) contrast(${state.contrast}%) saturate(${state.saturate}%) hue-rotate(${state.hue}deg)${extra}`;
+    }
+
+    function renderBayStage() {
+      if (!state.img) return;
+      canvas.style.display = "block";
+      canvas.width = state.img.width || 1280;
+      canvas.height = state.img.height || 720;
+
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.filter = getFilterString();
+      ctx.drawImage(state.img, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      if (typeof state.lutFn === "function") {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const [nr, ng, nb] = state.lutFn(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+          d[i] = Math.max(0, Math.min(255, Math.round(nr * 255)));
+          d[i + 1] = Math.max(0, Math.min(255, Math.round(ng * 255)));
+          d[i + 2] = Math.max(0, Math.min(255, Math.round(nb * 255)));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      if (state.showSafeGuides) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.lineWidth = 2;
+        const mx = canvas.width * 0.05;
+        const my = canvas.height * 0.05;
+        ctx.strokeRect(mx, my, canvas.width - mx * 2, canvas.height - my * 2);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.7)";
+        const tx = canvas.width * 0.1;
+        const ty = canvas.height * 0.1;
+        ctx.strokeRect(tx, ty, canvas.width - tx * 2, canvas.height - ty * 2);
+        ctx.restore();
+      }
+    }
+
+    function selectLook(lookKey) {
+      state.look = lookKey;
+      document.querySelectorAll(".look-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.look === lookKey);
+      });
+      document.getElementById("card-step-2").classList.add("done");
+      renderBayStage();
+    }
+
+    function syncSliders() {
+      state.exposure = Number(document.getElementById("rng-exposure").value);
+      state.contrast = Number(document.getElementById("rng-contrast").value);
+      state.saturate = Number(document.getElementById("rng-saturate").value);
+      state.hue = Number(document.getElementById("rng-hue").value);
+      document.getElementById("val-exposure").textContent = `${state.exposure}%`;
+      document.getElementById("val-contrast").textContent = `${state.contrast}%`;
+      document.getElementById("val-saturate").textContent = `${state.saturate}%`;
+      document.getElementById("val-hue").textContent = `${state.hue}°`;
+      renderBayStage();
+    }
+
+    function toggleSafeGuides() {
+      state.showSafeGuides = !state.showSafeGuides;
+      document.getElementById("btn-safe-guides").textContent = `📐 Safe Zones: ${state.showSafeGuides ? "ON" : "OFF"}`;
+      renderBayStage();
+    }
+
+    function handleCubeLutFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      file.text().then((text) => {
+        let size = 0;
+        const entries = [];
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith("#")) continue;
+          if (/^LUT_3D_SIZE\s+(\d+)/i.test(line)) {
+            size = Number(line.match(/^LUT_3D_SIZE\s+(\d+)/i)[1]);
+            continue;
+          }
+          const parts = line.split(/\s+/).map(Number);
+          if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+            entries.push(parts);
+          }
+        }
+        if (size > 1 && entries.length === size * size * size) {
+          state.lutName = file.name;
+          state.lutFn = (r, g, b) => {
+            const idx = Math.min(size - 1, Math.floor(r * (size - 1))) * size * size +
+              Math.min(size - 1, Math.floor(g * (size - 1))) * size +
+              Math.min(size - 1, Math.floor(b * (size - 1)));
+            return entries[idx] || [r, g, b];
+          };
+          document.getElementById("lut-status").textContent = `3D LUT: ${file.name} (${size}³)`;
+          renderBayStage();
+          showBayMediaNotice(`Applied 3D LUT "${file.name}" to stage.`);
+        } else {
+          showBayMediaNotice(`Could not parse 3D LUT grid from "${file.name}".`, true);
+        }
+      });
+    }
+
+    let latestBuddyLook = "cinematic";
+    function runColorBuddy() {
+      const headline = document.getElementById("buddy-headline");
+      const msg = document.getElementById("buddy-message");
+      if (window.CoronaBridge && window.CoronaBridge.SimpleAI && typeof window.CoronaBridge.SimpleAI.analyzeCutStage === "function") {
+        const ai = window.CoronaBridge.SimpleAI.analyzeCutStage({
+          fileName: state.fileName,
+          width: canvas.width,
+          height: canvas.height,
+          look: state.look
+        });
+        if (ai) {
+          latestBuddyLook = ai.recommendedLook || "cinematic";
+          headline.textContent = ai.kidHeadline || "🎨 Color & Look Buddy";
+          msg.textContent = ai.kidMessage || "Hollywood Movie gives a warm, story-ready look.";
+          return;
+        }
+      }
+      latestBuddyLook = "cinematic";
+      headline.textContent = "🎨 Color & Look Buddy";
+      msg.textContent = "Hollywood Movie gives warm tones and clean contrast for your capture.";
+    }
+
+    function applyBuddyRecommendation() {
+      selectLook(latestBuddyLook);
+      showBayMediaNotice(`Applied recommended look: ${latestBuddyLook}.`);
+    }
+
+    function exportStageAs(mimeType, ext) {
+      if (!state.img) {
+        showBayMediaNotice("Load a picture or grab a video frame onto the stage before converting.", true);
+        return;
+      }
+      const base = (state.fileName || "corona-cut-frame").replace(/\.[^.]+$/, "");
+      const outName = `${base}-cut.${ext}`;
+      const dataUrl = canvas.toDataURL(mimeType, 0.9);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = outName;
+      a.click();
+      document.getElementById("card-step-3").classList.add("done");
+      showBayMediaNotice(`Converted & exported "${outName}".`);
+    }
+
+    async function saveStageToPickedFolder() {
+      if (!state.img) {
+        showBayMediaNotice("Load a picture or grab a video frame onto the stage first.", true);
+        return;
+      }
+      const base = (state.fileName || "corona-cut-frame").replace(/\.[^.]+$/, "");
+      const suggestedName = `${base}-master.png`;
+
+      if (typeof window.showSaveFilePicker === "function") {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            types: [{ description: "PNG Image", accept: { "image/png": [".png"] } }]
+          });
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          document.getElementById("card-step-3").classList.add("done");
+          showBayMediaNotice(`Saved "${handle.name}" directly to your chosen folder.`);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            showBayMediaNotice("Folder save cancelled.");
+            return;
+          }
+        }
+      }
+      exportStageAs("image/png", "png");
+    }
+
+    function createCompactWebPThumb(srcCanvas, maxWidth = 480) {
+      if (!srcCanvas || !srcCanvas.width) return null;
+      const scale = Math.min(1, maxWidth / srcCanvas.width);
+      const tmp = document.createElement("canvas");
+      tmp.width = Math.max(1, Math.round(srcCanvas.width * scale));
+      tmp.height = Math.max(1, Math.round(srcCanvas.height * scale));
+      tmp.getContext("2d").drawImage(srcCanvas, 0, 0, tmp.width, tmp.height);
+      try {
+        return tmp.toDataURL("image/webp", 0.78);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildForgePayload() {
+      const thumb = state.img ? createCompactWebPThumb(canvas, 480) : null;
+      return {
+        schema: "corona-ecosystem-handoff-v15-ai",
+        direction: "corona-cut-edit-bay -> corona-forge",
+        scenePayload: {
+          title: state.fileName,
+          look: state.look,
+          lutName: state.lutName,
+          playheadSec: state.playheadSec,
+          graphicAsset: {
+            name: state.fileName,
+            previewWebP: thumb
+          }
+        },
+        returnCallbackUrl: window.location.href
+      };
+    }
+
+    function sendStageToCoronaForge() {
+      const payload = buildForgePayload();
+      localStorage.setItem(STORAGE_KEYS.outbox, JSON.stringify(payload));
+      document.getElementById("card-step-3").classList.add("done");
+      const encoded = encodeURIComponent(JSON.stringify(payload));
+      window.open(`${FORGE_URL}?forge_scene=${encoded}`, "_blank", "noopener");
+      showBayMediaNotice("Sent scene payload to Corona Forge finishing suite.");
+    }
+
+    function generateHandoffQR() {
+      const box = document.getElementById("qr-output-box");
+      const payload = buildForgePayload();
+      const targetUrl = `${FORGE_URL}?forge_scene=${encodeURIComponent(JSON.stringify(payload))}`;
+      if (window.CoronaBridge && typeof window.CoronaBridge.renderQR === "function") {
+        box.innerHTML = "";
+        window.CoronaBridge.renderQR(box, targetUrl);
+      } else {
+        box.textContent = `Handoff URL ready (${targetUrl.length} chars).`;
+      }
+    }
+
+    /* Dedicated OpenShot-Style Multi-Track Timeline Helpers */
+    function addTimelineTrack(kind) {
+      state.trackCounter += 1;
+      const prefix = kind === "audio" ? "A" : "V";
+      const label = kind === "audio" ? "Audio Track" : "Video Track";
+      state.tracks.push({
+        id: `trk-${prefix.toLowerCase()}-${state.trackCounter}`,
+        name: `${prefix}${state.trackCounter} • ${label}`,
+        kind,
+        enabled: true,
+        solo: false,
+        muted: false,
+        clips: []
+      });
+      renderTimeline();
+    }
+
+    function toggleTrackFlag(trackId, flag) {
+      const trk = state.tracks.find((t) => t.id === trackId);
+      if (!trk) return;
+      trk[flag] = !trk[flag];
+      renderTimeline();
+    }
+
+    function toggleRazorMode() {
+      state.razorMode = !state.razorMode;
+      document.getElementById("btn-razor-mode").textContent = `✂ Razor Cut: ${state.razorMode ? "ON" : "OFF"}`;
+      document.getElementById("btn-razor-mode").classList.toggle("btn-warn", state.razorMode);
+    }
+
+    function scrubPlayheadFromEvent(e) {
+      const ruler = document.getElementById("timeline-ruler");
+      const rect = ruler.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      state.playheadSec = Number((ratio * state.durationSec).toFixed(2));
+      renderTimeline();
+    }
+
+    function addCurrentStageToTimeline() {
+      const firstVideo = state.tracks.find((t) => t.kind === "video") || state.tracks[0];
+      if (!firstVideo) return;
+      const startSec = Number(state.playheadSec.toFixed(1));
+      const endSec = Math.min(state.durationSec, Number((startSec + 6).toFixed(1)));
+      const newClip = {
+        id: `clip-${Date.now()}`,
+        title: `${state.fileName} (${startSec}s–${endSec}s)`,
+        startSec,
+        endSec
+      };
+      firstVideo.clips.push(newClip);
+      state.selectedClipId = newClip.id;
+      renderTimeline();
+      showBayMediaNotice(`Added "${newClip.title}" onto ${firstVideo.name}.`);
+    }
+
+    function sliceClipAtTime(trackId, clipId, cutTime) {
+      const trk = state.tracks.find((t) => t.id === trackId);
+      if (!trk) return;
+      const idx = trk.clips.findIndex((c) => c.id === clipId);
+      if (idx === -1) return;
+      const clip = trk.clips[idx];
+      if (cutTime <= clip.startSec + 0.2 || cutTime >= clip.endSec - 0.2) {
+        showBayMediaNotice("Move playhead inside the selected clip to razor-cut it.", true);
+        return;
+      }
+      const leftPart = { ...clip, id: `${clip.id}-L-${Date.now()}`, endSec: Number(cutTime.toFixed(1)), title: `${clip.title.split(" (")[0]} A` };
+      const rightPart = { ...clip, id: `${clip.id}-R-${Date.now()}`, startSec: Number(cutTime.toFixed(1)), title: `${clip.title.split(" (")[0]} B` };
+      trk.clips.splice(idx, 1, leftPart, rightPart);
+      state.selectedClipId = rightPart.id;
+      renderTimeline();
+      showBayMediaNotice(`Razor-cut clip at ${cutTime.toFixed(1)}s.`);
+    }
+
+    function splitSelectedClipAtPlayhead() {
+      for (const trk of state.tracks) {
+        const found = trk.clips.find((c) => c.id === state.selectedClipId);
+        if (found) {
+          sliceClipAtTime(trk.id, found.id, state.playheadSec);
+          return;
+        }
+      }
+      showBayMediaNotice("Select a clip on the timeline first, then split at the playhead.", true);
+    }
+
+    function renderTimeline() {
+      const ruler = document.getElementById("timeline-ruler");
+      const line = document.getElementById("playhead-line");
+      const readout = document.getElementById("playhead-readout");
+      const pct = Math.max(0, Math.min(100, (state.playheadSec / state.durationSec) * 100));
+      line.style.left = `${pct}%`;
+      readout.textContent = `${state.playheadSec.toFixed(1)}s / ${state.durationSec.toFixed(1)}s`;
+
+      const anySolo = state.tracks.some((t) => t.solo);
+      const list = document.getElementById("tracks-list");
+      list.innerHTML = "";
+
+      for (const trk of state.tracks) {
+        const effectiveActive = trk.enabled && (!anySolo || trk.solo) && !trk.muted;
+        const row = document.createElement("div");
+        row.className = "track-row";
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "track-controls";
+        ctrls.innerHTML = `
+          <strong style="min-width:100%;">${trk.name}</strong>
+          <button type="button" class="${trk.solo ? "on" : ""}" onclick="toggleTrackFlag('${trk.id}','solo')">Solo</button>
+          <button type="button" class="${trk.muted ? "btn-warn" : ""}" onclick="toggleTrackFlag('${trk.id}','muted')">Mute</button>
+          <button type="button" class="${trk.enabled ? "on" : ""}" onclick="toggleTrackFlag('${trk.id}','enabled')">${trk.enabled ? "On" : "Off"}</button>
+          <span class="small-muted">${effectiveActive ? "Active" : "Silenced/Off"}</span>
+        `;
+
+        const lane = document.createElement("div");
+        lane.className = "track-lane";
+        lane.style.opacity = effectiveActive ? "1" : "0.5";
+
+        for (const clip of trk.clips) {
+          const chip = document.createElement("div");
+          chip.className = `clip-chip ${trk.kind === "audio" ? "audio-clip" : ""} ${state.selectedClipId === clip.id ? "selected" : ""}`;
+          chip.textContent = `${clip.title} [${clip.startSec}s–${clip.endSec}s]`;
+          chip.onclick = (ev) => {
+            ev.stopPropagation();
+            state.selectedClipId = clip.id;
+            if (state.razorMode) {
+              const cutAt = state.playheadSec > clip.startSec && state.playheadSec < clip.endSec
+                ? state.playheadSec
+                : Number(((clip.startSec + clip.endSec) / 2).toFixed(1));
+              sliceClipAtTime(trk.id, clip.id, cutAt);
+            } else {
+              renderTimeline();
+            }
+          };
+          lane.appendChild(chip);
+        }
+
+        row.appendChild(ctrls);
+        row.appendChild(lane);
+        list.appendChild(row);
+      }
+      ruler.setAttribute("title", `Playhead at ${state.playheadSec.toFixed(1)}s — click or drag to scrub`);
+    }
+
+    const savedMode = localStorage.getItem(STORAGE_KEYS.mode);
+    if (savedMode === "pro") setBayMode("pro");
+    initIntakeEvents();
+    initBridgeHelpers();
+    renderTimeline();
+  </script>
+</body>
+</html>
