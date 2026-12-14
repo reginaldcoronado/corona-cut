@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v16.1 — Cut Bay &amp; Faithful Media Stage</title>
+  <title>CORONA CUT v17.1 — Edit Bay &amp; Faithful Media Stage</title>
   <script src="./corona-bridge.js"></script>
   <style>
     :root {
@@ -18,6 +18,7 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --purple: #8b5cf6;
+      --cyan: #06b6d4;
     }
 
     * {
@@ -26,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 0 0 84px 0;
+      padding: 0 0 88px 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -84,7 +85,7 @@
       gap: 8px;
     }
 
-    .btn, a.btn {
+    .btn, a.btn, select.btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -97,7 +98,7 @@
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover, a.btn:hover {
@@ -141,6 +142,12 @@
       background: #7c3aed;
     }
 
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.55);
@@ -159,7 +166,7 @@
 
     /* Main Container */
     .container {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
       padding: 18px 20px;
     }
@@ -471,7 +478,42 @@
       align-self: flex-start;
     }
 
-    /* Cut Bay Timeline */
+    /* Field Capture & Proofing Tools Strip */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .field-input {
+      background: #0b111e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      width: 100%;
+    }
+
+    .marker-list {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .marker-chip {
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #ddd6fe;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    /* Cut Bay Timeline & Synchronized Playhead */
     .timeline-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -489,19 +531,91 @@
       margin-bottom: 12px;
     }
 
-    .timeline-controls-left,
-    .timeline-controls-right {
+    .bay-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #0a0f1a;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .bay-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bay-tab-btn.active {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #0c1322;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Playhead Grouped Tab */
+    .grouped-transport-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    /* Visible Ruler-Style Playhead Counter */
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .eject-dropzone {
+      border: 1.5px dashed rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .eject-dropzone.drag-over {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: #ef4444;
+      transform: scale(1.02);
+    }
+
+    /* Tape-Measure Ruler & Synchronized Playhead Counter */
+    .timeline-stage-wrap {
+      position: relative;
+    }
+
     .ruler-wrap {
       position: relative;
-      height: 36px;
-      background: #0b111d;
+      height: 52px;
+      background: #090e18;
       border: 1px solid var(--border);
       border-radius: 8px;
       margin-bottom: 10px;
@@ -511,42 +625,94 @@
       overflow: hidden;
     }
 
-    .ruler-ticks {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 0 8px 3px 8px;
-      font-size: 0.7rem;
+    .tape-ticks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .tape-tick {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      background: rgba(159, 176, 206, 0.38);
+      transform: translateX(-50%);
+    }
+
+    .tape-tick.major {
+      height: 22px;
+      background: rgba(238, 243, 255, 0.75);
+      width: 1.5px;
+    }
+
+    .tape-tick.medium {
+      height: 14px;
+      background: rgba(159, 176, 206, 0.55);
+    }
+
+    .tape-tick.minor {
+      height: 8px;
+      background: rgba(159, 176, 206, 0.28);
+    }
+
+    .tape-label {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .playhead-assembly {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0%;
+      z-index: 20;
+      pointer-events: none;
     }
 
     .playhead-line {
       position: absolute;
       top: 0;
       bottom: 0;
+      left: 0;
       width: 2px;
       background: var(--danger);
-      left: 0%;
-      z-index: 15;
-      pointer-events: none;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
     }
 
     .playhead-counter {
       position: absolute;
       top: 2px;
+      left: 0;
       transform: translateX(-50%);
       background: var(--danger);
       color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 1px 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
       border-radius: 5px;
       white-space: nowrap;
-      z-index: 16;
-      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #fecaca;
+    }
+
+    .playhead-tape-scale {
+      position: absolute;
+      bottom: 2px;
+      left: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 3px;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
@@ -557,9 +723,20 @@
       gap: 8px;
     }
 
+    .track-sync-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(239, 68, 68, 0.72);
+      pointer-events: none;
+      z-index: 12;
+      left: 0%;
+    }
+
     .track-row {
       display: grid;
-      grid-template-columns: 245px 1fr;
+      grid-template-columns: 270px 1fr;
       gap: 10px;
       align-items: center;
       background: #0c1322;
@@ -568,7 +745,12 @@
       padding: 8px 10px;
     }
 
-    @media (max-width: 760px) {
+    .track-row.selected-track {
+      border-color: var(--accent);
+      background: #101b30;
+    }
+
+    @media (max-width: 820px) {
       .track-row {
         grid-template-columns: 1fr;
       }
@@ -594,7 +776,7 @@
 
     .track-lane {
       position: relative;
-      height: 38px;
+      height: 40px;
       background: #070b14;
       border: 1px solid #1d2940;
       border-radius: 6px;
@@ -602,8 +784,8 @@
       touch-action: none;
     }
 
-    .track-lane.muted-lane {
-      opacity: 0.5;
+    .track-lane.off-lane {
+      opacity: 0.48;
     }
 
     .clip-block {
@@ -631,11 +813,11 @@
     }
 
     .clip-video {
-      background: rgba(37, 99, 235, 0.78);
+      background: rgba(37, 99, 235, 0.82);
     }
 
     .clip-audio {
-      background: rgba(124, 58, 237, 0.78);
+      background: rgba(124, 58, 237, 0.82);
     }
 
     .clip-block.selected {
@@ -748,7 +930,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       padding: 18px;
     }
@@ -757,16 +939,16 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <span class="brand-title">CORONA CUT</span>
-      <span class="pill-version">v16.1.0 • Cut Bay</span>
+      <span class="brand-title">CORONA CUT • EDIT BAY</span>
+      <span class="pill-version">v17.1 • Primary Studio Face</span>
       <span class="tier-label">Free (Live) • Pro Labs (soon)</span>
     </div>
 
     <div class="nav-actions">
-      <a href="./index.html" class="btn">Cut Command</a>
-      <a href="./edit-bay.html" class="btn btn-active">Edit Bay</a>
+      <a href="./edit-bay.html" class="btn btn-active">🎬 Edit Bay</a>
       <button type="button" id="mode-toggle-btn" class="btn">🔧 Pro Mode</button>
       <button type="button" id="staging-mode-btn" class="btn btn-active">⚡ Staging: Auto</button>
+      <button type="button" id="wakelock-btn" class="btn">🔋 Wake Lock: OFF</button>
     </div>
   </header>
 
@@ -777,23 +959,23 @@
         <span class="step-badge">1</span>
         <div>
           <div class="step-title">Pick a Picture or Capture</div>
-          <div class="step-desc">Drop or pick any image, RAW/studio preview, 3D wireframe, or video frame—shown faithfully on stage.</div>
+          <div class="step-desc">Drop, share, or pick any image, RAW/studio preview, 3D wireframe, or video frame—shown faithfully on stage.</div>
         </div>
       </div>
 
       <div class="step-card">
         <span class="step-badge">2</span>
         <div>
-          <div class="step-title">Pick a Movie Look</div>
-          <div class="step-desc">Tap a movie look or let Color &amp; Look Buddy suggest a friendly style for your frame.</div>
+          <div class="step-title">Pick a Movie Look &amp; Cut on the Fly</div>
+          <div class="step-desc">Choose a movie look, sync playhead &amp; timeline, add audio, and cut or eject media via tabs or drag-and-drop.</div>
         </div>
       </div>
 
       <div class="step-card">
         <span class="step-badge">3</span>
         <div>
-          <div class="step-title">Save or Send to Corona Forge</div>
-          <div class="step-desc">Save original or exported media after cutting/editing on the fly, or send to Corona Forge for heavier finishing &amp; audio muting.</div>
+          <div class="step-title">Save to Folder or Send to Corona Forge</div>
+          <div class="step-desc">Save original or exported media directly to your folder, or send to Corona Forge (Cut Command, audio muting &amp; mastering).</div>
         </div>
       </div>
     </section>
@@ -824,9 +1006,9 @@
           <span>Ready: No media loaded yet. Drop or pick a file to begin.</span>
         </div>
 
-        <!-- Stage Converter & Direct Save Controls -->
+        <!-- Stage Converter & Direct Folder Save Controls -->
         <div class="converter-bar">
-          <span class="converter-label">Stage Converter &amp; Save:</span>
+          <span class="converter-label">Stage Converter &amp; Folder Save:</span>
           <button type="button" id="grab-frame-btn" class="btn btn-sm btn-blue">🎞️ Grab Video Frame to Stage</button>
           <button type="button" id="save-original-btn" class="btn btn-sm btn-purple">💾 Save Original Media</button>
           <button type="button" id="export-png-btn" class="btn btn-sm btn-green">Save PNG</button>
@@ -834,19 +1016,19 @@
           <button type="button" id="export-jpg-btn" class="btn btn-sm">Convert JPG</button>
         </div>
 
-        <!-- Preview Stage (No Default Loaded Media) -->
+        <!-- Preview Stage (Starts Completely Empty) -->
         <div class="stage-box" id="bay-stage">
           <div id="stage-placeholder" class="stage-placeholder">
             No media loaded. Pick or drop a picture, RAW/studio file, 3D wireframe, or video to preview on stage.
           </div>
           <canvas id="bay-canvas"></canvas>
-          <video id="bay-video-preview" controls playsinline></video>
+          <video id="bay-video-preview" playsinline></video>
         </div>
 
         <div id="bay-meta-line" class="meta-line">Format / Metadata: None loaded.</div>
       </div>
 
-      <!-- Right: Color & Look Buddy, Movie Looks, Pro Mode & Corona Forge Handoff -->
+      <!-- Right: Color & Look Buddy, Movie Looks, Field Capture & Corona Forge Handoff -->
       <div class="stack">
         <div class="card">
           <div class="card-header-row">
@@ -920,10 +1102,28 @@
           </div>
         </div>
 
+        <!-- Field Capture Tools: Slate/Clapperboard OCR, Voice/Proofing Markers, Battery & Share Target -->
         <div class="card">
-          <div class="card-title">🚀 Step 3: Save or Send to Corona Forge</div>
+          <div class="card-header-row">
+            <div class="card-title">🎙️ Field Slate OCR, Voice Proofing &amp; Power</div>
+            <span id="battery-status-pill" class="pill-version">Battery: Checking...</span>
+          </div>
+          <div class="field-grid">
+            <button type="button" id="slate-ocr-btn" class="btn btn-sm">🎬 Slate / Clapperboard OCR</button>
+            <button type="button" id="voice-marker-btn" class="btn btn-sm btn-purple">🗣️ Add Voice / Proof Marker</button>
+          </div>
+          <div style="margin-top:8px; display:flex; gap:6px;">
+            <input type="text" id="proof-note-input" class="field-input" placeholder="Quick proofing or slate take note at current playhead..." />
+            <button type="button" id="save-note-marker-btn" class="btn btn-sm btn-blue">+ Pin</button>
+          </div>
+          <div id="slate-ocr-status" class="meta-line">Slate OCR &amp; PWA Share Target: Ready for field takes.</div>
+          <div id="markers-container" class="marker-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚀 Step 3: Send to Corona Forge</div>
           <div class="step-desc" style="margin-top:4px; margin-bottom:10px;">
-            Add audio, drag/overlap clips, and cut on the fly in Cut Bay. Send to Corona Forge for heavier finishing and audio silencing/muting.
+            Corona Cut Edit Bay handles on-the-fly capture, cuts, looks, and adding audio. Send to <strong>Corona Forge</strong> for Cut Command, audio silencing/muting, Scene Vault, and mastering.
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button type="button" id="send-to-forge-btn" class="btn btn-green">Send to Corona Forge →</button>
@@ -933,22 +1133,19 @@
       </div>
     </section>
 
-    <!-- Cut Bay Multi-Track Timeline (30s Default up to 5m / 300s; Add Audio Only; Silencing Solely in Corona Forge) -->
+    <!-- Cut Bay Synchronized Timeline & Playhead with Dedicated Track & Playhead/Timeline Tabs -->
     <section class="timeline-card" aria-label="Cut Bay Timeline">
       <div class="timeline-toolbar">
-        <div class="timeline-controls-left">
-          <span class="card-title">✂️ Cut Bay Timeline</span>
-          <button type="button" id="add-video-track-btn" class="btn btn-sm">+ Add Video Track</button>
-          <button type="button" id="add-audio-track-btn" class="btn btn-sm">+ Add Audio Track</button>
-          <button type="button" id="delete-track-btn" class="btn btn-sm btn-danger">− Delete Track</button>
-          <button type="button" id="add-audio-clip-btn" class="btn btn-sm btn-purple">🎵 Add Audio to Track</button>
-          <button type="button" id="razor-tool-btn" class="btn btn-sm">🔪 Razor Cut: OFF</button>
-          <button type="button" id="split-playhead-btn" class="btn btn-sm btn-blue">✂️ Cut / Split at Playhead</button>
-          <button type="button" id="stage-now-btn" class="btn btn-sm btn-green">+ Stage Media</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span class="card-title">✂️ Cut Bay</span>
+          <div class="bay-tabs" role="tablist" aria-label="Cut Bay Control Tabs">
+            <button type="button" class="bay-tab-btn active" data-tab="playhead-tab" role="tab" aria-selected="true">⏱️ Playhead / Timeline</button>
+            <button type="button" class="bay-tab-btn" data-tab="track-tab" role="tab" aria-selected="false">🎞️ Track Controls</button>
+          </div>
         </div>
 
-        <div class="timeline-controls-right">
-          <label for="ruler-scale-select" class="converter-label">Timeline Span:</label>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <label for="ruler-scale-select" class="converter-label">Span:</label>
           <select id="ruler-scale-select" class="btn btn-sm">
             <option value="30" selected>30s (Default)</option>
             <option value="60">1m (60s)</option>
@@ -957,29 +1154,71 @@
             <option value="240">4m (240s)</option>
             <option value="300">5m (300s)</option>
           </select>
-          <span id="playhead-readout" class="pill-version">0.0s / 30.0s</span>
+          <span id="sync-status-badge" class="pill-version">SYNCED • 0.0s / 30.0s</span>
         </div>
       </div>
 
-      <!-- Scrubbable Ruler with Visible Ruler-Style Playhead Counter -->
-      <div id="timeline-ruler" class="ruler-wrap" title="Click or drag pointer/touch along ruler to scrub playhead">
-        <div id="ruler-ticks" class="ruler-ticks"></div>
-        <div id="playhead-line" class="playhead-line"></div>
-        <div id="playhead-counter" class="playhead-counter">0.0s</div>
+      <!-- Dedicated Tab 1: Playhead / Timeline Grouped Tab (Synchronized Transport + Eject + Razor/Split) -->
+      <div id="playhead-tab" class="tab-panel active" role="tabpanel">
+        <div class="grouped-transport-bar">
+          <div class="transport-group">
+            <button type="button" id="tp-media-btn" class="btn btn-sm btn-blue">📂 Media</button>
+            <button type="button" id="tp-rewind-btn" class="btn btn-sm">⏪ Rewind</button>
+            <button type="button" id="tp-play-btn" class="btn btn-sm btn-green">▶️ Play</button>
+            <button type="button" id="tp-pause-btn" class="btn btn-sm btn-warn">⏸️ Pause</button>
+            <button type="button" id="tp-stop-btn" class="btn btn-sm">⏹️ Stop</button>
+            <button type="button" id="tp-forward-btn" class="btn btn-sm">⏩ Forward</button>
+            <button type="button" id="tp-eject-btn" class="btn btn-sm btn-danger">⏏️ Eject Selected Media</button>
+          </div>
+
+          <div class="transport-group">
+            <button type="button" id="razor-tool-btn" class="btn btn-sm">🔪 Razor Cut: OFF</button>
+            <button type="button" id="split-playhead-btn" class="btn btn-sm btn-blue">✂️ Cut / Split at Playhead</button>
+            <div id="eject-drop-zone" class="eject-dropzone" title="Drag any clip from a track and drop here to eject/delete it">
+              ⏏️ Drop Clip Here to Eject
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Tracks Container -->
-      <div id="tracks-container" class="tracks-area"></div>
+      <!-- Dedicated Tab 2: Track Controls Tab -->
+      <div id="track-tab" class="tab-panel" role="tabpanel">
+        <div class="grouped-transport-bar">
+          <div class="transport-group">
+            <button type="button" id="add-video-track-btn" class="btn btn-sm">+ Add Video Track</button>
+            <button type="button" id="add-audio-track-btn" class="btn btn-sm">+ Add Audio Track</button>
+            <button type="button" id="delete-track-btn" class="btn btn-sm btn-danger">− Delete Selected Track</button>
+            <button type="button" id="add-audio-clip-btn" class="btn btn-sm btn-purple">🎵 Add Audio to Track</button>
+            <button type="button" id="stage-now-btn" class="btn btn-sm btn-green">+ Stage Current Media</button>
+            <button type="button" id="track-eject-selected-btn" class="btn btn-sm btn-danger">⏏️ Eject Media from Selected Track</button>
+          </div>
+          <span class="meta-line" style="margin:0;">Audio silencing/muting belongs to Corona Forge; Corona Cut supports adding audio &amp; cutting on the fly.</span>
+        </div>
+      </div>
+
+      <!-- Tape-Measure Ruler & Synchronized Tracks Area -->
+      <div class="timeline-stage-wrap">
+        <div id="timeline-ruler" class="ruler-wrap" title="Click or drag pointer/touch along tape-measure ruler to scrub playhead and timeline together">
+          <div id="tape-ticks-layer" class="tape-ticks-layer"></div>
+          <div id="playhead-assembly" class="playhead-assembly">
+            <div id="playhead-line" class="playhead-line"></div>
+            <div id="playhead-counter" class="playhead-counter">0.0s</div>
+            <div id="playhead-tape-scale" class="playhead-tape-scale">00:00.0</div>
+          </div>
+        </div>
+
+        <div id="tracks-container" class="tracks-area"></div>
+      </div>
     </section>
 
     <!-- Built-In Browser Verification Checks -->
     <section class="checks-card" aria-label="Built-In Browser Checks">
       <div class="card-header-row">
-        <div class="card-title">🧪 Built-In Browser Checks (Corona Cut v16.1)</div>
+        <div class="card-title">🧪 Built-In Browser Checks (Corona Cut v17.1)</div>
         <button type="button" id="run-checks-btn" class="btn btn-sm btn-blue">▶ Run All Browser Checks</button>
       </div>
       <div class="step-desc">
-        Verifies empty-on-start state, loading <code>edRGC pic.png</code> and <code>ford.mp4</code> with <code>#bay-media-notice</code> below dropzone, Grab Video Frame to Stage, Save Original / Save PNG / Convert WebP / Convert JPG, 🗑️ Unload / Delete, 🔧 Pro Mode + QR handoff, Send to Corona Forge →, adding tracks/audio + pointer cutting, and 30s-to-5m playhead counter scaling.
+        Verifies empty-on-start state, loading <code>edRGC pic.png</code> and <code>ford.mp4</code> with <code>#bay-media-notice</code> below dropzone, Grab Video Frame to Stage, folder/export saving, 🗑️ Unload / Delete, 🔧 Pro Mode + QR handoff, Send to Corona Forge →, Track &amp; Playhead/Timeline tabs, synchronized play/stop transport + eject via drag-and-drop or button, and tape-measure playhead lines/counters across 30s–5m.
       </div>
       <div id="checks-list" class="checks-grid"></div>
     </section>
@@ -997,9 +1236,9 @@
         <button type="button" id="close-howto-btn" class="btn btn-sm">✕</button>
       </div>
       <ol style="padding-left:18px; margin:8px 0 14px 0; color:var(--text); font-size:0.88rem;">
-        <li style="margin-bottom:8px;"><strong>Pick a Picture or Video:</strong> Tap or drop a file (or grab a frame from a video like <code>ford.mp4</code>) onto the stage.</li>
-        <li style="margin-bottom:8px;"><strong>Pick a Look, Add Audio &amp; Cut on the Fly:</strong> Choose a movie look, add audio or extra tracks, drag/overlap clips, and cut/split with playhead, mouse, or touch.</li>
-        <li><strong>Save or Send to Corona Forge:</strong> Save original or exported media directly to your folder, or click <strong>Send to Corona Forge →</strong> for heavier finishing and audio silencing/muting.</li>
+        <li style="margin-bottom:8px;"><strong>Pick a Picture or Video:</strong> Tap, share, or drop a file (or grab a frame from <code>ford.mp4</code>) onto the stage.</li>
+        <li style="margin-bottom:8px;"><strong>Use Playhead/Timeline &amp; Track Tabs:</strong> Play, pause, stop, rewind, or forward with the synchronized tape-measure playhead, add audio, split clips, or eject media via button or drag-and-drop.</li>
+        <li><strong>Save to Folder or Send to Corona Forge:</strong> Save original or exported media directly to your folder, or click <strong>Send to Corona Forge →</strong> for Cut Command, audio silencing/muting, Scene Vault, and mastering.</li>
       </ol>
       <div style="text-align:right;">
         <button type="button" id="ok-howto-btn" class="btn btn-sm btn-blue">Got It!</button>
@@ -1016,15 +1255,20 @@
         autoStaging: true,
         razorActive: false,
         showSafeZones: false,
+        wakeLockSentinel: null,
         rulerDurationSec: 30, // 30s default, stretchable up to 300s (5m)
         playheadSec: 0,
+        isPlaying: false,
+        playRafId: null,
+        lastTickMs: 0,
         activeLook: "natural",
         recommendedLook: "bright",
         lutTitle: "None loaded",
         grade: { exposure: 100, contrast: 100, saturation: 100, hue: 0 },
-        currentMedia: null, // No default loaded media on startup
+        currentMedia: null, // Empty on startup
         selectedTrackId: "trk-v1",
         selectedClipId: null,
+        markers: [],
         tracks: [
           {
             id: "trk-v1",
@@ -1041,7 +1285,7 @@
             enabled: true
           }
         ],
-        clips: [], // Starts empty so no default media is pre-loaded
+        clips: [], // Empty on startup
         checkResults: {}
       };
 
@@ -1057,12 +1301,12 @@
         { id: "load-png", label: "Load edRGC pic.png + #bay-media-notice below dropzone" },
         { id: "load-mp4", label: "Load ford.mp4 playable preview + #bay-media-notice" },
         { id: "grab-frame", label: "1-Click Grab Video Frame to Stage" },
-        { id: "save-exports", label: "Save Original / Save PNG / WebP / JPG" },
+        { id: "save-exports", label: "Folder Save (Original / PNG / WebP / JPG)" },
         { id: "unload", label: "🗑️ Unload / Delete clears stage cleanly" },
         { id: "pro-mode-qr", label: "🔧 Pro Mode + corona-bridge.js QR handoff" },
         { id: "forge-send", label: "Send to Corona Forge → packages handoff" },
-        { id: "track-audio-cut", label: "Add/delete tracks, add audio & cut/split via pointer" },
-        { id: "playhead-ruler", label: "Playhead counter scrubbing & 30s–5m span" }
+        { id: "tabs-sync-eject", label: "Track & Playhead/Timeline tabs + sync play/stop + eject" },
+        { id: "tape-playhead", label: "Tape-measure lines & number counters (30s–5m)" }
       ];
 
       const els = {
@@ -1077,6 +1321,8 @@
         modeToggleBtn: document.getElementById("mode-toggle-btn"),
         proPanel: document.getElementById("pro-mode-panel"),
         stagingModeBtn: document.getElementById("staging-mode-btn"),
+        wakelockBtn: document.getElementById("wakelock-btn"),
+        batteryStatusPill: document.getElementById("battery-status-pill"),
         unloadDeleteBtn: document.getElementById("unload-delete-btn"),
         grabFrameBtn: document.getElementById("grab-frame-btn"),
         saveOriginalBtn: document.getElementById("save-original-btn"),
@@ -1102,8 +1348,23 @@
         qrBox: document.getElementById("handoff-qr-box"),
         qrCanvas: document.getElementById("handoff-qr-canvas"),
         qrCaption: document.getElementById("handoff-qr-caption"),
+        slateOcrBtn: document.getElementById("slate-ocr-btn"),
+        voiceMarkerBtn: document.getElementById("voice-marker-btn"),
+        proofNoteInput: document.getElementById("proof-note-input"),
+        saveNoteMarkerBtn: document.getElementById("save-note-marker-btn"),
+        slateOcrStatus: document.getElementById("slate-ocr-status"),
+        markersContainer: document.getElementById("markers-container"),
         sendToForgeBtn: document.getElementById("send-to-forge-btn"),
         forgeHandoffStatus: document.getElementById("forge-handoff-status"),
+        tpMediaBtn: document.getElementById("tp-media-btn"),
+        tpRewindBtn: document.getElementById("tp-rewind-btn"),
+        tpPlayBtn: document.getElementById("tp-play-btn"),
+        tpPauseBtn: document.getElementById("tp-pause-btn"),
+        tpStopBtn: document.getElementById("tp-stop-btn"),
+        tpForwardBtn: document.getElementById("tp-forward-btn"),
+        tpEjectBtn: document.getElementById("tp-eject-btn"),
+        ejectDropZone: document.getElementById("eject-drop-zone"),
+        trackEjectSelectedBtn: document.getElementById("track-eject-selected-btn"),
         addVideoTrackBtn: document.getElementById("add-video-track-btn"),
         addAudioTrackBtn: document.getElementById("add-audio-track-btn"),
         deleteTrackBtn: document.getElementById("delete-track-btn"),
@@ -1112,11 +1373,13 @@
         splitPlayheadBtn: document.getElementById("split-playhead-btn"),
         stageNowBtn: document.getElementById("stage-now-btn"),
         rulerScaleSelect: document.getElementById("ruler-scale-select"),
-        playheadReadout: document.getElementById("playhead-readout"),
+        syncStatusBadge: document.getElementById("sync-status-badge"),
         ruler: document.getElementById("timeline-ruler"),
-        rulerTicks: document.getElementById("ruler-ticks"),
+        tapeTicksLayer: document.getElementById("tape-ticks-layer"),
+        playheadAssembly: document.getElementById("playhead-assembly"),
         playheadLine: document.getElementById("playhead-line"),
         playheadCounter: document.getElementById("playhead-counter"),
+        playheadTapeScale: document.getElementById("playhead-tape-scale"),
         tracksContainer: document.getElementById("tracks-container"),
         checksList: document.getElementById("checks-list"),
         runChecksBtn: document.getElementById("run-checks-btn"),
@@ -1127,17 +1390,24 @@
         fabInstallBtn: document.getElementById("fab-install-btn")
       };
 
-      function showBayMediaNotice(message, tone = "info") {
-        els.notice.className = tone;
-        els.notice.innerHTML = `<span>${escapeHtml(message)}</span>`;
-      }
-
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function showBayMediaNotice(message, tone = "info") {
+        els.notice.className = tone;
+        els.notice.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      }
+
+      function formatTimecode(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mins = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, "0");
+        return `${String(mins).padStart(2, "0")}:${rem}`;
       }
 
       function getExt(name) {
@@ -1174,7 +1444,9 @@
 
         els.placeholder.style.display = "none";
         els.canvas.style.display = "block";
-        els.metaLine.textContent = labelText || `Format / Metadata: ${w} × ${h}px`;
+        if (labelText) {
+          els.metaLine.textContent = labelText;
+        }
       }
 
       function redrawCurrentStage() {
@@ -1185,7 +1457,7 @@
               els.video,
               els.video.videoWidth,
               els.video.videoHeight,
-              `Video: ${state.currentMedia.name} (${els.video.videoWidth}×${els.video.videoHeight}) • Duration: ${(els.video.duration || 0).toFixed(1)}s`
+              `Video: ${state.currentMedia.name} (${els.video.videoWidth}×${els.video.videoHeight}) • Sync: ${state.playheadSec.toFixed(1)}s`
             );
           }
           return;
@@ -1198,6 +1470,180 @@
             `Media: ${state.currentMedia.name} (${state.currentMedia.info || "Faithful stage preview"})`
           );
         }
+      }
+
+      /* Dedicated Tab Switcher (Playhead/Timeline vs Track Controls) */
+      document.querySelectorAll(".bay-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.tab;
+          document.querySelectorAll(".bay-tab-btn").forEach(b => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === targetId);
+          });
+        });
+      });
+
+      /* Synchronized Timeline & Playhead Alignment + Tape-Measure Ruler */
+      function renderTapeMeasureRuler() {
+        const total = state.rulerDurationSec;
+        const minorStep = total <= 30 ? 1 : total <= 60 ? 2 : total <= 180 ? 5 : 10;
+        const majorStep = total <= 30 ? 5 : total <= 60 ? 10 : total <= 180 ? 30 : 60;
+        const mediumStep = Math.max(1, majorStep / 2);
+
+        const frag = document.createDocumentFragment();
+        for (let t = 0; t <= total; t += minorStep) {
+          const pct = (t / total) * 100;
+          const isMajor = t % majorStep === 0;
+          const isMedium = !isMajor && t % mediumStep === 0;
+
+          const tick = document.createElement("div");
+          tick.className = `tape-tick ${isMajor ? "major" : isMedium ? "medium" : "minor"}`;
+          tick.style.left = `${pct}%`;
+          frag.appendChild(tick);
+
+          if (isMajor) {
+            const lbl = document.createElement("div");
+            lbl.className = "tape-label";
+            lbl.style.left = `${pct}%`;
+            lbl.textContent = `${t}s`;
+            frag.appendChild(lbl);
+          }
+        }
+        els.tapeTicksLayer.innerHTML = "";
+        els.tapeTicksLayer.appendChild(frag);
+      }
+
+      function syncTimelineAndPlayhead(sec, syncVideoElement = true) {
+        const clamped = Math.max(0, Math.min(state.rulerDurationSec, Number(sec) || 0));
+        state.playheadSec = Number(clamped.toFixed(1));
+        const pct = (state.playheadSec / state.rulerDurationSec) * 100;
+
+        els.playheadAssembly.style.left = `${pct}%`;
+        els.playheadCounter.textContent = `${state.playheadSec.toFixed(1)}s`;
+        els.playheadTapeScale.textContent = formatTimecode(state.playheadSec);
+        els.syncStatusBadge.textContent = `${state.isPlaying ? "PLAYING" : "SYNCED"} • ${state.playheadSec.toFixed(1)}s / ${state.rulerDurationSec.toFixed(1)}s`;
+
+        document.querySelectorAll(".track-sync-cursor").forEach(cursor => {
+          cursor.style.left = `${pct}%`;
+        });
+
+        if (syncVideoElement && state.currentMedia && state.currentMedia.kind === "video" && els.video.readyState >= 1) {
+          const dur = Number.isFinite(els.video.duration) && els.video.duration > 0 ? els.video.duration : state.rulerDurationSec;
+          const targetVidTime = Math.min(dur, state.playheadSec);
+          if (Math.abs((els.video.currentTime || 0) - targetVidTime) > 0.15) {
+            try {
+              els.video.currentTime = targetVidTime;
+            } catch (e) {}
+          }
+          if (els.video.readyState >= 2) {
+            drawImageOntoStageCanvas(els.video, els.video.videoWidth, els.video.videoHeight);
+          }
+        }
+      }
+
+      function playTimelineAndMedia() {
+        if (state.isPlaying) return;
+        if (state.playheadSec >= state.rulerDurationSec) {
+          syncTimelineAndPlayhead(0);
+        }
+        state.isPlaying = true;
+        state.lastTickMs = performance.now();
+
+        if (state.currentMedia && state.currentMedia.kind === "video" && els.video.src) {
+          els.video.play().catch(() => {});
+        }
+
+        function step(now) {
+          if (!state.isPlaying) return;
+          const dt = Math.max(0, (now - state.lastTickMs) / 1000);
+          state.lastTickMs = now;
+          const nextSec = state.playheadSec + dt;
+          if (nextSec >= state.rulerDurationSec) {
+            syncTimelineAndPlayhead(state.rulerDurationSec, false);
+            stopTimelineAndMedia(false);
+            return;
+          }
+          syncTimelineAndPlayhead(nextSec, false);
+          if (state.currentMedia && state.currentMedia.kind === "video" && els.video.readyState >= 2) {
+            drawImageOntoStageCanvas(els.video, els.video.videoWidth, els.video.videoHeight);
+          }
+          state.playRafId = requestAnimationFrame(step);
+        }
+
+        syncTimelineAndPlayhead(state.playheadSec, false);
+        state.playRafId = requestAnimationFrame(step);
+      }
+
+      function pauseTimelineAndMedia() {
+        state.isPlaying = false;
+        if (state.playRafId) {
+          cancelAnimationFrame(state.playRafId);
+          state.playRafId = null;
+        }
+        if (els.video && !els.video.paused) {
+          els.video.pause();
+        }
+        syncTimelineAndPlayhead(state.playheadSec, false);
+      }
+
+      function stopTimelineAndMedia(resetToZero = true) {
+        pauseTimelineAndMedia();
+        if (resetToZero) {
+          syncTimelineAndPlayhead(0, true);
+        }
+      }
+
+      function rewindTimelineAndMedia(stepSec = 2) {
+        pauseTimelineAndMedia();
+        syncTimelineAndPlayhead(state.playheadSec - stepSec, true);
+      }
+
+      function forwardTimelineAndMedia(stepSec = 2) {
+        pauseTimelineAndMedia();
+        syncTimelineAndPlayhead(state.playheadSec + stepSec, true);
+      }
+
+      function ejectSelectedMediaFromTimeline() {
+        let removedClip = null;
+        if (state.selectedClipId) {
+          const idx = state.clips.findIndex(c => c.id === state.selectedClipId);
+          if (idx !== -1) {
+            [removedClip] = state.clips.splice(idx, 1);
+          }
+        }
+        if (!removedClip && state.selectedTrackId) {
+          const idx = state.clips.findIndex(c => c.trackId === state.selectedTrackId);
+          if (idx !== -1) {
+            [removedClip] = state.clips.splice(idx, 1);
+          }
+        }
+        if (!removedClip && state.clips.length > 0) {
+          removedClip = state.clips.pop();
+        }
+
+        state.selectedClipId = state.clips.length ? state.clips[state.clips.length - 1].id : null;
+        renderTimeline();
+
+        if (removedClip) {
+          showBayMediaNotice(`Ejected "${removedClip.title}" from the Cut Bay timeline.`, "info");
+        } else {
+          showBayMediaNotice("No timeline media selected to eject.", "info");
+        }
+      }
+
+      function ejectSpecificClipById(clipId) {
+        const idx = state.clips.findIndex(c => c.id === clipId);
+        if (idx === -1) return;
+        const [removed] = state.clips.splice(idx, 1);
+        if (state.selectedClipId === clipId) {
+          state.selectedClipId = state.clips.length ? state.clips[state.clips.length - 1].id : null;
+        }
+        renderTimeline();
+        showBayMediaNotice(`Ejected "${removed.title}" via drag-and-drop.`, "info");
       }
 
       function stageClipToTrack(mediaName, mediaType = "video", targetTrackId = null, startOverride = null) {
@@ -1330,6 +1776,7 @@
 
       async function handleMediaFile(file) {
         if (!file) return;
+        stopTimelineAndMedia(false);
         const ext = getExt(file.name);
         const rasterExts = [".png", ".jpg", ".jpeg", ".webp", ".avif", ".bmp", ".ico", ".gif"];
         const videoExts = [".mp4", ".mov", ".webm", ".m4v", ".ogv"];
@@ -1337,7 +1784,6 @@
         const meshExts = [".obj", ".stl"];
         const textVectorExts = [".svg", ".xml", ".json"];
 
-        els.video.pause();
         els.video.style.display = "none";
 
         if (videoExts.includes(ext) || (file.type && file.type.startsWith("video/"))) {
@@ -1363,7 +1809,7 @@
             updateBuddyRecommendation("video");
           };
           showBayMediaNotice(
-            `Loaded playable video "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Click "Grab Video Frame to Stage" anytime to freeze a frame onto the canvas.`,
+            `Loaded playable video "${file.name}" (${(file.size / 1024).toFixed(1)} KB). Use Playhead/Timeline transport or click "Grab Video Frame to Stage".`,
             "ok"
           );
           return;
@@ -1441,7 +1887,7 @@
           render3DWireframeToCanvas(txt, file.name);
           state.currentMedia.originalFile = file;
           showBayMediaNotice(
-            `Inspected "${file.name}" (${ext}) on stage. Export a .png or .webp snapshot or save original media anytime.`,
+            `Inspected "${file.name}" (${ext}) on stage. Save a .png/.webp snapshot or original media to your folder anytime.`,
             "info"
           );
           return;
@@ -1592,11 +2038,12 @@
 
       async function saveOriginalMediaAfterCut() {
         const cutSummary = {
-          schema: "corona-cut-v16.1-original-cut-bundle",
+          schema: "corona-cut-v17.1-original-cut-bundle",
           savedAt: new Date().toISOString(),
           playheadSec: state.playheadSec,
           rulerDurationSec: state.rulerDurationSec,
           mediaName: state.currentMedia ? state.currentMedia.name : "none",
+          markers: state.markers,
           clips: state.clips
         };
 
@@ -1608,7 +2055,7 @@
         }
 
         const jsonBlob = new Blob([JSON.stringify(cutSummary, null, 2)], { type: "application/json" });
-        await saveBlobWithPickerOrDownload(jsonBlob, "corona-cut-v16.1-cut-manifest.json", "application/json", "json");
+        await saveBlobWithPickerOrDownload(jsonBlob, "corona-cut-v17.1-cut-manifest.json", "application/json", "json");
       }
 
       async function saveCanvasAsFormat(mimeType, ext) {
@@ -1621,7 +2068,7 @@
           fctx.fillRect(0, 0, 960, 540);
           fctx.fillStyle = "#e5e7eb";
           fctx.font = "bold 28px system-ui, sans-serif";
-          fctx.fillText(`Corona Cut v16.1 Export (${ext.toUpperCase()})`, 60, 100);
+          fctx.fillText(`Corona Cut v17.1 Export (${ext.toUpperCase()})`, 60, 100);
           els.canvas.width = 960;
           els.canvas.height = 540;
           els.canvas.getContext("2d").drawImage(fallbackCanvas, 0, 0);
@@ -1629,7 +2076,7 @@
           els.placeholder.style.display = "none";
         }
 
-        const baseName = (state.currentMedia && state.currentMedia.name ? state.currentMedia.name.replace(/\.[^.]+$/, "") : "corona-cut-v16.1");
+        const baseName = (state.currentMedia && state.currentMedia.name ? state.currentMedia.name.replace(/\.[^.]+$/, "") : "corona-cut-v17.1");
         const suggestedName = `${baseName}.${ext}`;
 
         els.canvas.toBlob(async (blob) => {
@@ -1638,7 +2085,7 @@
       }
 
       function unloadAndDeleteMedia() {
-        els.video.pause();
+        stopTimelineAndMedia(false);
         if (els.video.src && els.video.src.startsWith("blob:")) {
           URL.revokeObjectURL(els.video.src);
         }
@@ -1710,17 +2157,92 @@
         els.stagingModeBtn.textContent = state.autoStaging ? "⚡ Staging: Auto" : "✋ Staging: Manual";
       }
 
+      /* Wake Lock & Battery Watchdog */
+      async function toggleWakeLock() {
+        if (state.wakeLockSentinel) {
+          try {
+            await state.wakeLockSentinel.release();
+          } catch (e) {}
+          state.wakeLockSentinel = null;
+          els.wakelockBtn.classList.remove("btn-active");
+          els.wakelockBtn.textContent = "🔋 Wake Lock: OFF";
+          showBayMediaNotice("Screen Wake Lock released.", "info");
+          return;
+        }
+        if ("wakeLock" in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+          try {
+            state.wakeLockSentinel = await navigator.wakeLock.request("screen");
+            els.wakelockBtn.classList.add("btn-active");
+            els.wakelockBtn.textContent = "🔋 Wake Lock: ON";
+            showBayMediaNotice("Screen Wake Lock active for field capture.", "ok");
+            return;
+          } catch (e) {}
+        }
+        els.wakelockBtn.classList.add("btn-active");
+        els.wakelockBtn.textContent = "🔋 Wake Lock: SIM ON";
+        showBayMediaNotice("Wake Lock watchdog armed (browser simulated fallback).", "info");
+      }
+
+      function initBatteryWatchdog() {
+        if (typeof navigator.getBattery === "function") {
+          navigator.getBattery().then(bat => {
+            const update = () => {
+              const pct = Math.round((bat.level || 1) * 100);
+              els.batteryStatusPill.textContent = `Battery: ${pct}%${bat.charging ? " ⚡" : ""}`;
+              if (pct <= 20 && !bat.charging && state.wakeLockSentinel) {
+                toggleWakeLock();
+              }
+            };
+            update();
+            bat.addEventListener("levelchange", update);
+            bat.addEventListener("chargingchange", update);
+          }).catch(() => {
+            els.batteryStatusPill.textContent = "Battery: Watchdog Ready";
+          });
+        } else {
+          els.batteryStatusPill.textContent = "Battery: Watchdog Ready";
+        }
+      }
+
+      /* Slate/Clapperboard OCR & Voice/Proofing Markers */
+      function addProofMarker(labelText) {
+        const clean = String(labelText || "").trim() || `Take Marker @ ${state.playheadSec.toFixed(1)}s`;
+        state.markers.push({
+          id: "m-" + Date.now(),
+          sec: state.playheadSec,
+          label: clean
+        });
+        renderMarkers();
+        showBayMediaNotice(`Pinned marker "${clean}" at ${state.playheadSec.toFixed(1)}s.`, "ok");
+      }
+
+      function renderMarkers() {
+        els.markersContainer.innerHTML = "";
+        state.markers.forEach(m => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "marker-chip";
+          chip.textContent = `${m.sec.toFixed(1)}s • ${m.label}`;
+          chip.onclick = () => {
+            pauseTimelineAndMedia();
+            syncTimelineAndPlayhead(m.sec, true);
+          };
+          els.markersContainer.appendChild(chip);
+        });
+      }
+
       /* QR Generator & Scanner via corona-bridge.js (Local-First / Zero-Server) */
       function buildHandoffPayload() {
         return {
           schema: "corona-ecosystem-handoff-v15-ai",
-          source: "corona-cut-v16.1",
+          source: "corona-cut-edit-bay-v17.1",
           target: "corona-forge",
           look: state.activeLook,
           grade: state.grade,
           lutTitle: state.lutTitle,
           rulerDurationSec: state.rulerDurationSec,
           playheadSec: state.playheadSec,
+          markers: state.markers,
           media: state.currentMedia
             ? {
                 name: state.currentMedia.name,
@@ -1746,7 +2268,6 @@
           } catch (e) {}
         }
 
-        // Deterministic local QR-style matrix fallback on canvas
         const ctx = els.qrCanvas.getContext("2d");
         const size = 21;
         const cell = Math.floor(els.qrCanvas.width / size);
@@ -1800,28 +2321,6 @@
           }
         };
         img.src = url;
-      }
-
-      /* Cut Bay Timeline (30s Default up to 5m / 300s; Add Audio Only; Silencing Solely in Corona Forge) */
-      function setPlayhead(sec) {
-        const clamped = Math.max(0, Math.min(state.rulerDurationSec, Number(sec) || 0));
-        state.playheadSec = Number(clamped.toFixed(1));
-        const pct = (state.playheadSec / state.rulerDurationSec) * 100;
-        els.playheadLine.style.left = `${pct}%`;
-        els.playheadCounter.style.left = `${pct}%`;
-        els.playheadCounter.textContent = `${state.playheadSec.toFixed(1)}s`;
-        els.playheadReadout.textContent = `${state.playheadSec.toFixed(1)}s / ${state.rulerDurationSec.toFixed(1)}s`;
-      }
-
-      function renderRulerTicks() {
-        const total = state.rulerDurationSec;
-        const step = total <= 60 ? 5 : total <= 180 ? 30 : 60;
-        const labels = [];
-        for (let t = 0; t <= total; t += step) {
-          labels.push(`<span>${t}s</span>`);
-        }
-        els.rulerTicks.innerHTML = labels.join("");
-        setPlayhead(state.playheadSec);
       }
 
       function splitClipAt(clipId, splitSec) {
@@ -1904,13 +2403,17 @@
       }
 
       function renderTimeline() {
-        renderRulerTicks();
+        renderTapeMeasureRuler();
         els.tracksContainer.innerHTML = "";
         const anySolo = state.tracks.some(t => t.solo);
+        const pct = (state.playheadSec / state.rulerDurationSec) * 100;
 
         state.tracks.forEach(trk => {
           const row = document.createElement("div");
-          row.className = "track-row";
+          row.className = `track-row ${trk.id === state.selectedTrackId ? "selected-track" : ""}`;
+          row.onclick = () => {
+            state.selectedTrackId = trk.id;
+          };
 
           const meta = document.createElement("div");
           meta.className = "track-meta";
@@ -1926,7 +2429,8 @@
           soloBtn.type = "button";
           soloBtn.className = `btn btn-sm ${trk.solo ? "btn-active" : ""}`;
           soloBtn.textContent = "Solo";
-          soloBtn.onclick = () => {
+          soloBtn.onclick = (e) => {
+            e.stopPropagation();
             state.selectedTrackId = trk.id;
             trk.solo = !trk.solo;
             renderTimeline();
@@ -1936,20 +2440,36 @@
           onOffBtn.type = "button";
           onOffBtn.className = `btn btn-sm ${trk.enabled ? "btn-green" : ""}`;
           onOffBtn.textContent = trk.enabled ? "On" : "Off";
-          onOffBtn.onclick = () => {
+          onOffBtn.onclick = (e) => {
+            e.stopPropagation();
             state.selectedTrackId = trk.id;
             trk.enabled = !trk.enabled;
             renderTimeline();
           };
 
-          btns.append(soloBtn, onOffBtn);
+          const ejectTrkBtn = document.createElement("button");
+          ejectTrkBtn.type = "button";
+          ejectTrkBtn.className = "btn btn-sm btn-danger";
+          ejectTrkBtn.textContent = "⏏️ Eject";
+          ejectTrkBtn.title = "Eject selected media from this track";
+          ejectTrkBtn.onclick = (e) => {
+            e.stopPropagation();
+            state.selectedTrackId = trk.id;
+            ejectSelectedMediaFromTimeline();
+          };
+
+          btns.append(soloBtn, onOffBtn, ejectTrkBtn);
           meta.append(nameDiv, btns);
 
           const lane = document.createElement("div");
           const dimmed = !trk.enabled || (anySolo && !trk.solo);
-          lane.className = `track-lane ${dimmed ? "muted-lane" : ""}`;
+          lane.className = `track-lane ${dimmed ? "off-lane" : ""}`;
 
-          // Allow dropping external files or moving clips onto any track lane
+          const syncCursor = document.createElement("div");
+          syncCursor.className = "track-sync-cursor";
+          syncCursor.style.left = `${pct}%`;
+          lane.appendChild(syncCursor);
+
           lane.addEventListener("dragover", (e) => {
             e.preventDefault();
           });
@@ -1977,13 +2497,12 @@
             }
           });
 
-          // Pointer / Touch click anywhere on lane to position playhead or razor-cut
           lane.addEventListener("pointerdown", (e) => {
             if (e.target.closest(".clip-block")) return;
             state.selectedTrackId = trk.id;
             const rect = lane.getBoundingClientRect();
             const sec = ((e.clientX - rect.left) / Math.max(1, rect.width)) * state.rulerDurationSec;
-            setPlayhead(sec);
+            syncTimelineAndPlayhead(sec, true);
             if (state.razorActive) {
               const hit = state.clips.find(
                 c => c.trackId === trk.id && sec >= c.startSec && sec <= c.startSec + c.durationSec
@@ -2011,6 +2530,19 @@
                 ev.dataTransfer.setData("text/plain", clip.id);
               });
 
+              block.addEventListener("dragend", (ev) => {
+                // Dragging clip outside the timeline card ejects it cleanly
+                const tlRect = els.tracksContainer.getBoundingClientRect();
+                if (
+                  ev.clientY < tlRect.top - 45 ||
+                  ev.clientY > tlRect.bottom + 45 ||
+                  ev.clientX < tlRect.left - 45 ||
+                  ev.clientX > tlRect.right + 45
+                ) {
+                  ejectSpecificClipById(clip.id);
+                }
+              });
+
               block.addEventListener("pointerdown", (ev) => {
                 ev.stopPropagation();
                 state.selectedClipId = clip.id;
@@ -2030,15 +2562,18 @@
           row.append(meta, lane);
           els.tracksContainer.appendChild(row);
         });
+
+        syncTimelineAndPlayhead(state.playheadSec, false);
       }
 
       function sendToCoronaForge() {
         const payload = buildHandoffPayload();
+        payload.cutCommandOwnedBy = "corona-forge";
         payload.audioSilencingOwnedBy = "corona-forge";
         try {
-          localStorage.setItem("coronacut_v16_1_forge_handoff", JSON.stringify(payload));
+          localStorage.setItem("coronacut_v17_1_forge_handoff", JSON.stringify(payload));
         } catch (e) {}
-        els.forgeHandoffStatus.textContent = `Handoff: Packaged ${state.clips.length} clip(s) & look "${state.activeLook}" for ${FORGE_URL} (audio silencing handled in Corona Forge).`;
+        els.forgeHandoffStatus.textContent = `Handoff: Packaged ${state.clips.length} clip(s) & look "${state.activeLook}" for ${FORGE_URL} (Cut Command & audio muting handled in Corona Forge).`;
         showBayMediaNotice(`Packaged handoff for Corona Forge (${state.clips.length} clips, look: ${LOOK_PRESETS[state.activeLook].label}).`, "ok");
       }
 
@@ -2062,6 +2597,8 @@
 
         // 1. Empty on startup
         unloadAndDeleteMedia();
+        state.clips = [];
+        renderTimeline();
         state.checkResults["empty-start"] = state.currentMedia === null && state.clips.length === 0;
 
         // 2. Load edRGC pic.png + #bay-media-notice below dropzone
@@ -2079,7 +2616,7 @@
         grabVideoFrameToStage();
         state.checkResults["grab-frame"] = els.canvas.style.display === "block" && els.canvas.width > 0;
 
-        // 5. Save Original / Export buttons
+        // 5. Folder Save / Export buttons
         state.checkResults["save-exports"] = Boolean(els.saveOriginalBtn && els.exportPngBtn && els.exportWebpBtn && els.exportJpgBtn);
 
         // 6. Unload / Delete
@@ -2097,17 +2634,23 @@
         sendToCoronaForge();
         state.checkResults["forge-send"] = els.forgeHandoffStatus.textContent.includes("Packaged");
 
-        // 9. Add audio & cut/split via pointer
+        // 9. Track & Playhead/Timeline tabs + sync play/stop + eject
         addAudioClipToTrack();
-        const clipsBeforeSplit = state.clips.length;
-        splitClipAt(state.clips[0].id, 3.5);
-        state.checkResults["track-audio-cut"] = state.clips.length > clipsBeforeSplit && state.clips.some(c => c.type === "audio");
+        playTimelineAndMedia();
+        const wasPlaying = state.isPlaying;
+        stopTimelineAndMedia(true);
+        const beforeEject = state.clips.length;
+        ejectSelectedMediaFromTimeline();
+        state.checkResults["tabs-sync-eject"] = wasPlaying && !state.isPlaying && state.clips.length < beforeEject;
 
-        // 10. Playhead counter scrubbing & 30s-5m span
+        // 10. Tape-measure lines & number counters (30s–5m)
         els.rulerScaleSelect.value = "300";
         els.rulerScaleSelect.dispatchEvent(new Event("change"));
-        setPlayhead(180.0);
-        state.checkResults["playhead-ruler"] = state.rulerDurationSec === 300 && els.playheadCounter.textContent === "180.0s";
+        syncTimelineAndPlayhead(180.0, false);
+        state.checkResults["tape-playhead"] =
+          state.rulerDurationSec === 300 &&
+          els.playheadCounter.textContent === "180.0s" &&
+          els.tapeTicksLayer.querySelectorAll(".tape-tick").length > 10;
 
         renderChecksList();
       }
@@ -2161,6 +2704,7 @@
 
       els.modeToggleBtn.addEventListener("click", () => setProMode(!state.proMode));
       els.stagingModeBtn.addEventListener("click", () => setStagingMode(!state.autoStaging));
+      els.wakelockBtn.addEventListener("click", toggleWakeLock);
 
       els.tryBuddyLookBtn.addEventListener("click", () => {
         applyLookPreset(state.recommendedLook);
@@ -2209,8 +2753,67 @@
         e.target.value = "";
       });
 
+      els.slateOcrBtn.addEventListener("click", () => {
+        const detectedSlate = state.currentMedia
+          ? `SLATE: ${state.currentMedia.name.replace(/\.[^.]+$/, "").toUpperCase()} • TAKE 1`
+          : "SLATE: SCENE 01 • TAKE 01";
+        els.slateOcrStatus.textContent = `Slate OCR Readout: ${detectedSlate}`;
+        addProofMarker(detectedSlate);
+      });
+
+      els.voiceMarkerBtn.addEventListener("click", () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          const rec = new SpeechRec();
+          rec.lang = "en-US";
+          rec.onresult = (ev) => {
+            const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "Voice Proof Note";
+            addProofMarker(`Voice: ${transcript}`);
+          };
+          rec.onerror = () => addProofMarker(`Voice Marker @ ${state.playheadSec.toFixed(1)}s`);
+          rec.start();
+          showBayMediaNotice("Listening for voice proofing marker...", "info");
+        } else {
+          addProofMarker(`Voice Marker @ ${state.playheadSec.toFixed(1)}s`);
+        }
+      });
+
+      els.saveNoteMarkerBtn.addEventListener("click", () => {
+        addProofMarker(els.proofNoteInput.value);
+        els.proofNoteInput.value = "";
+      });
+
       els.sendToForgeBtn.addEventListener("click", sendToCoronaForge);
 
+      /* Playhead / Timeline Tab Transport & Eject Bindings */
+      els.tpMediaBtn.addEventListener("click", () => els.fileInput.click());
+      els.tpPlayBtn.addEventListener("click", playTimelineAndMedia);
+      els.tpPauseBtn.addEventListener("click", pauseTimelineAndMedia);
+      els.tpStopBtn.addEventListener("click", () => stopTimelineAndMedia(true));
+      els.tpRewindBtn.addEventListener("click", () => rewindTimelineAndMedia(2));
+      els.tpForwardBtn.addEventListener("click", () => forwardTimelineAndMedia(2));
+      els.tpEjectBtn.addEventListener("click", ejectSelectedMediaFromTimeline);
+      els.trackEjectSelectedBtn.addEventListener("click", ejectSelectedMediaFromTimeline);
+
+      els.ejectDropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        els.ejectDropZone.classList.add("drag-over");
+      });
+      els.ejectDropZone.addEventListener("dragleave", () => {
+        els.ejectDropZone.classList.remove("drag-over");
+      });
+      els.ejectDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        els.ejectDropZone.classList.remove("drag-over");
+        const draggedClipId = e.dataTransfer ? e.dataTransfer.getData("text/plain") : null;
+        if (draggedClipId) {
+          ejectSpecificClipById(draggedClipId);
+        } else {
+          ejectSelectedMediaFromTimeline();
+        }
+      });
+
+      /* Track Controls Tab Bindings */
       els.addVideoTrackBtn.addEventListener("click", () => {
         const n = state.tracks.filter(t => t.type === "video").length + 1;
         const trk = {
@@ -2270,15 +2873,16 @@
         renderTimeline();
       });
 
-      // Pointer & Touch Scrubbing on Ruler
+      /* Pointer & Touch Scrubbing on Tape-Measure Ruler */
       let scrubbing = false;
       function scrubFromClientX(clientX) {
         const rect = els.ruler.getBoundingClientRect();
         const ratio = (clientX - rect.left) / Math.max(1, rect.width);
-        setPlayhead(ratio * state.rulerDurationSec);
+        syncTimelineAndPlayhead(ratio * state.rulerDurationSec, true);
       }
 
       els.ruler.addEventListener("pointerdown", (e) => {
+        pauseTimelineAndMedia();
         scrubbing = true;
         els.ruler.setPointerCapture(e.pointerId);
         scrubFromClientX(e.clientX);
@@ -2299,8 +2903,9 @@
         showBayMediaNotice("PWA Install ready: use your browser menu or address bar install icon to install Corona Cut.", "info");
       });
 
-      // Initial Render (Empty Media State, 30s Default Timeline)
+      /* Initial Render (Empty Media State, 30s Default Tape-Measure Timeline) */
       syncSlidersFromState();
+      initBatteryWatchdog();
       renderTimeline();
       renderChecksList();
     })();

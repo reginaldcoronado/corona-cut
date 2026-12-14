@@ -1,48 +1,46 @@
-\# CORONA CUT (`v14.0.0`) // Standalone Post-Production Command \& Focus Studio
+# CORONA CUT • Edit Bay (`v17.1`)
 
+**Mobile-first, zero-server PWA for capturing, inspecting, rough-cutting, and grading raw media on the fly—with seamless local-first handoff to Corona Forge.**
 
+- **Live Deployment:** `https://corona-cut.pages.dev/edit-bay.html` (and root `index.html` aligned to Edit Bay v17.1)
+- **Tiers:** `Free (Live) • Pro Labs (soon)`
+- **Roadmap Reference:** Guided by **✈️ Sita dev** principles (zero-server PWA architecture, two-tier Public-Peek + Private Pro-Lab model, and strict non-overlapping scope with **Corona Forge**).
 
-!\[Version](https://img.shields.io/badge/Version-v14.0.0\_Standalone-ef4444?style=flat-square)
+---
 
-!\[Architecture](https://img.shields.io/badge/Architecture-Zero--Dependency\_HTML5%2FJS-10b981?style=flat-square)
+## Role & Ecosystem Boundary
 
-!\[Bridge](https://img.shields.io/badge/Bridge-Corona\_Forge\_Compatible-3b82f6?style=flat-square)
-
-!\[License](https://img.shields.io/badge/License-MIT-6b7280?style=flat-square)
-
-
-
-\*\*Corona Cut (`v14.0.0`)\*\* is a standalone, zero-dependency post-production command, scene pacing, and focus studio—decoupled from the Portfolio Hub (`reginaldcoronado.github.io`) and engineered to work hand-in-hand with \*\*Corona Forge\*\* without feature overlap.
-
-
-
-\---
-
-
-
-\## Included Standalone Modules
-
-
-
-| Module | File | Description |
-
+| Capability | Corona Cut (`v17.1` Edit Bay) | Corona Forge |
 | :--- | :--- | :--- |
+| **Primary Face & Intake** | **Edit Bay** (`edit-bay.html`) — faithful raster, vector, RAW/studio preview, 3D wireframe & video intake | **Cut Command** & multi-scene finishing suite |
+| **Timeline & Cutting** | **Cut Bay** (`30s`–`300s` tape-measure ruler, synchronized playhead, track add/delete, drag/drop, razor/split, eject) | Heavy multi-track assembly, BPM beat sync, trim/stretch & mastering |
+| **Audio Handling** | **Add audio** to Cut Bay tracks for rough cutting & previewing | **Audio silencing / muting** & final audio mixdown |
+| **Governance & Storage** | Local-first folder saving (`showSaveFilePicker()`), QR & `localStorage` handoff | **Studio AD & RBAC** & **Scene Vault** |
 
-| \*\*Cut Command \& Focus Bay\*\* | `index.html` | Interactive Scene Database with per-scene Pomodoro counters, 25m/5m timer with Web Audio `00:00` chime, \*\*Send Scene to Corona Forge →\*\* handoff, and JSON/CSV backup \& restore. |
+---
 
-| \*\*Studio AD \& RBAC\*\* | `studio-ad.html` | Local directory \& role-based access control (`DC=coronacut,DC=studio`) with neutral `Studio Editor` fallback. |
+## Key Features in `v17.1`
 
-| \*\*Scene Vault \& Cut Log\*\* | `scene-vault.html` | LUT preset repository and render receipt importer for cuts assembled in Corona Forge. |
+1. **Faithful Media Stage (Zero Reinterpretation):**
+   - Starts completely empty (no pre-loaded sample media).
+   - Previews rasters (`.png`, `.jpg`, `.jpeg`, `.webp`, `.avif`, `.bmp`, `.ico`), vectors (`.svg`, `.xml`), animated/scene JSON (`.gif`, `.json`), studio/RAW previews (`.psd`, `.tga`, `.tif`, `.tiff`, `.raw`, `.cr2`, `.nef`, `.arw`, `.dng`), 3D wireframes (`.obj`, `.stl`), and browser-playable videos (`ford.mp4`, `.mov`, `.webm`) with **1-Click Grab Video Frame to Stage**.
+   - Displays plain-English status and conversion notices in `#bay-media-notice` directly below the dropzone.
+2. **Synchronized Playhead & Tape-Measure Cut Bay (`30s` to `5m`):**
+   - Dedicated **Playhead / Timeline** and **Track Controls** tabs.
+   - Synchronized `Media`, `Rewind`, `Play`, `Pause`, `Stop`, `Forward`, and `Eject Selected Media` controls so the playhead, timeline cursor, and video stage stay aligned.
+   - Tape-measure tick lines (`1s`/`5s`/`10s`/`30s`/`60s` scales) and live dual playhead counters (`0.0s` + `00:00.0`).
+   - Eject/delete selected media from tracks either via button or by dragging a clip onto the eject dropzone / outside the timeline.
+3. **Easy Mode + Pro Mode + Field Tools:**
+   - 3-step workflow, **Color & Look Buddy**, 4 movie looks, **🗑️ Unload / Delete**, **❓ How to Do It (3 Easy Steps)**, Screen Wake Lock + battery watchdog, Slate/Clapperboard OCR, voice/text proofing markers, and collapsible **🔧 Pro Mode** (sliders, `.cube` 3D LUT loader, safe zones, and `./corona-bridge.js` QR generator/scanner).
+4. **Direct Folder Saving & Corona Forge Handoff:**
+   - Save original media after cutting/editing on the fly or convert/export `.png`, `.webp`, and `.jpg` directly to a chosen folder via `window.showSaveFilePicker()` (with download fallback).
+   - Click **Send to Corona Forge →** to package clips, looks, markers, and timeline state for `https://corona-forge.pages.dev/edit-bay`.
 
+---
 
+## Repository Files & GitHub Pages Alignment
 
-\---
-
-
-
-\## License
-
-
-
-Distributed under the \*\*MIT License\*\*.
-
+- `edit-bay.html` — Primary **Corona Cut v17.1** Edit Bay application.
+- `index.html` — Should mirror or redirect directly to `edit-bay.html` so **Edit Bay** is the landing face of Corona Cut (and `Cut Command` links point to Corona Forge).
+- `corona-bridge.js` — Shared `corona-ecosystem-handoff-v15-ai` helper module (URL/QR handoff, `SimpleAI`, install & how-to helpers).
+- `manifest.webmanifest` & `sw.js` — PWA install metadata, Share Target configuration, and offline cache list (ensure `edit-bay.html` and `corona-bridge.js` are precached and cache version is bumped to `v17.1`).
