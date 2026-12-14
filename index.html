@@ -146,6 +146,7 @@
       background: var(--accent-hover);
     }
   </style>
+<link rel="manifest" href="./manifest.webmanifest" />
 </head>
 <body>
   <header class="topbar">
@@ -178,6 +179,11 @@
         btn.setAttribute("href", "./edit-bay.html" + queryAndHash);
       }
     })();
+if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
