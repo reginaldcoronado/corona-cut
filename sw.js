@@ -1,6 +1,6 @@
 /* Corona Cut Service Worker (v15-v16 aligned)
    Caches core Corona Cut app shell files while leaving cross-app URLs & handoffs fresh. */
-const CACHE_NAME = "corona-cut-v16-1";
+const CACHE_NAME = "corona-cut-v17-1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
