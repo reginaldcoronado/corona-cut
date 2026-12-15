@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CORONA CUT v17.1 — Edit Bay &amp; Faithful Media Stage</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
   <script src="./corona-bridge.js"></script>
   <style>
     :root {
@@ -935,7 +936,6 @@
       padding: 18px;
     }
   </style>
-<link rel="manifest" href="./manifest.webmanifest" />
 </head>
 <body>
   <header class="topbar">
@@ -1257,7 +1257,7 @@
         razorActive: false,
         showSafeZones: false,
         wakeLockSentinel: null,
-        rulerDurationSec: 30, // 30s default, stretchable up to 300s (5m)
+        rulerDurationSec: 30,
         playheadSec: 0,
         isPlaying: false,
         playRafId: null,
@@ -1266,7 +1266,7 @@
         recommendedLook: "bright",
         lutTitle: "None loaded",
         grade: { exposure: 100, contrast: 100, saturation: 100, hue: 0 },
-        currentMedia: null, // Empty on startup
+        currentMedia: null,
         selectedTrackId: "trk-v1",
         selectedClipId: null,
         markers: [],
@@ -1286,7 +1286,7 @@
             enabled: true
           }
         ],
-        clips: [], // Empty on startup
+        clips: [],
         checkResults: {}
       };
 
@@ -1788,6 +1788,9 @@
         els.video.style.display = "none";
 
         if (videoExts.includes(ext) || (file.type && file.type.startsWith("video/"))) {
+          if (els.video.src && els.video.src.startsWith("blob:")) {
+            URL.revokeObjectURL(els.video.src);
+          }
           const url = URL.createObjectURL(file);
           els.video.src = url;
           els.video.style.display = "block";
@@ -1946,7 +1949,7 @@
       }
 
       function grabVideoFrameToStage() {
-        if (els.video && els.video.src) {
+        if (els.video && els.video.src && els.video.readyState >= 2) {
           const w = els.video.videoWidth || 1280;
           const h = els.video.videoHeight || 720;
           const frameCanvas = document.createElement("canvas");
@@ -2529,19 +2532,6 @@
               block.addEventListener("dragstart", (ev) => {
                 state.selectedClipId = clip.id;
                 ev.dataTransfer.setData("text/plain", clip.id);
-              });
-
-              block.addEventListener("dragend", (ev) => {
-                // Dragging clip outside the timeline card ejects it cleanly
-                const tlRect = els.tracksContainer.getBoundingClientRect();
-                if (
-                  ev.clientY < tlRect.top - 45 ||
-                  ev.clientY > tlRect.bottom + 45 ||
-                  ev.clientX < tlRect.left - 45 ||
-                  ev.clientX > tlRect.right + 45
-                ) {
-                  ejectSpecificClipById(clip.id);
-                }
               });
 
               block.addEventListener("pointerdown", (ev) => {
