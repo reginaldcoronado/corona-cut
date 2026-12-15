@@ -14,13 +14,27 @@
       "name": "Open Cut Bay",
       "short_name": "Cut Bay",
       "description": "Jump straight into the Corona Cut Edit Bay stage",
-      "url": "./edit-bay.html"
+      "url": "./edit-bay.html",
+      "icons": [
+        {
+          "src": "./icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Open Cut Command",
       "short_name": "Home",
       "description": "Open the main Corona Cut intake and focus timer",
-      "url": "./index.html"
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icon-96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "share_target": {
@@ -34,9 +48,15 @@
   },
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b1120'/%3E%3Cpath d='M156 144l224 112-224 112V144z' fill='%23ef4444'/%3E%3Ccircle cx='356' cy='156' r='28' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
